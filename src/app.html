@@ -10,6 +10,10 @@
 <meta name="description" content="Bulário veterinário, calculadoras clínicas, toxicologia, casos clínicos e receituário para médicos-veterinários." />
 <title>Clínica Vet Pro</title>
 <link rel="icon" href="__LOGO__" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="pwa/apple-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Vet Pro" />
 <link rel="apple-touch-icon" href="__LOGO__" />
 <style>
 :root{
@@ -391,7 +395,7 @@ function toggleTheme(){const t=store.get("theme","auto");const dark=t==="dark"||
 /* ================= Router ================= */
 const AFTER=[];
 const NAV=[["#/","Início","home"],["#/bulario","Bulário","pill"],["#/diag","Diagnóst.","search"],["#/calc","Cálculos","calc"],["#/tox","Toxicologia","alert"]];
-const SIDE=NAV.concat([["#/pacientes","Pacientes","paw"],["#/materiais","Materiais e instrumentos","syringe"],["#/casos","Casos clínicos","book"],["#/derm","Dermatologia","paw"],["#/escalas","Escalas clínicas","gauge"],["#/apostila","Apostila (PDF)","bookopen"],["#/plantao","Modo Plantão","bolt"],["#/protocolos","Protocolos de emergência","heart"],["#/procedimentos","Procedimentos","syringe"],["#/internacao","Internação","clock"],["#/fisio","Valores fisiológicos","gauge"],["#/radio","Radiologia","xray"],["#/lab","Laboratório","flask"],["#/emergencia","Emergência","cross"],["#/anestesia","Anestesia","syringe"],["#/vacinas","Vacinação","drop"],["#/repro","Reprodução","venus"],["#/producao","Produção animal","barn"],["#/docs","Documentos & termos","clip"],["#/quiz","Quiz","quiz"],["#/odontovet","Odontograma","tooth"],["#/receita","Receituário","file"],["#/favoritos","Favoritos","star"],["#/legislacao","Legislação","scale"],["#/ajustes","Ajustes","gear"]]);
+const SIDE=NAV.concat([["#/pacientes","Pacientes","paw"],["#/agenda","Agenda","clock"],["#/exoticos","Exóticos","paw"],["#/materiais","Materiais e instrumentos","syringe"],["#/casos","Casos clínicos","book"],["#/derm","Dermatologia","paw"],["#/escalas","Escalas clínicas","gauge"],["#/apostila","Apostila (PDF)","bookopen"],["#/plantao","Modo Plantão","bolt"],["#/protocolos","Protocolos de emergência","heart"],["#/procedimentos","Procedimentos","syringe"],["#/internacao","Internação","clock"],["#/fisio","Valores fisiológicos","gauge"],["#/radio","Radiologia","xray"],["#/lab","Laboratório","flask"],["#/emergencia","Emergência","cross"],["#/anestesia","Anestesia","syringe"],["#/vacinas","Vacinação","drop"],["#/repro","Reprodução","venus"],["#/producao","Produção animal","barn"],["#/docs","Documentos & termos","clip"],["#/quiz","Quiz","quiz"],["#/odontovet","Odontograma","tooth"],["#/receita","Receituário","file"],["#/favoritos","Favoritos","star"],["#/legislacao","Legislação","scale"],["#/ajustes","Ajustes","gear"]]);
 function goBack(){if(history.length>1)history.back();else location.hash="#/"}
 function route(){
   const h=location.hash||"#/";const parts=h.replace(/^#\/?/,"").split("/").map(decodeURIComponent);
@@ -430,6 +434,8 @@ function route(){
     case "pacientes":html=vPac(arg,parts[2]);isSub=!!arg;sub="Pacientes";break;
     case "admin":html=vAdmin();sub="Usuários";break;
     case "materiais":html=vMat(arg);isSub=!!arg;sub="Materiais";break;
+    case "agenda":html=vAgenda(arg);sub="Agenda";break;
+    case "exoticos":html=vExo();sub="Exóticos";break;
     default:html=vHome();
   }
   app.innerHTML=html;
@@ -471,7 +477,7 @@ function vHome(){
   return '<section class="hero"><img src="'+LOGO+'" alt="" /><div style="flex:1;min-width:0;width:100%"><h1>Clínica Vet Pro</h1><p>Bulário, doses por espécie, calculadoras, toxicologia e casos clínicos — funciona offline.</p>'+
   '<div class="search">'+ic("search")+'<input class="inp" placeholder="Buscar: meloxicam, Cerenia, lírio, piometra..." onfocus="openSearch(this.value);this.blur()" readonly /></div></div></section>'+
   '<div class="stats"><div class="stat"><b>'+DRUGS.length+'</b><span>fármacos (monografias únicas)</span></div><div class="stat"><b>'+nDose+'</b><span>doses por espécie</span></div><div class="stat"><b>'+(TOX.length+INTER.length)+'</b><span>toxinas e interações</span></div><div class="stat"><b>'+CASES.length+'</b><span>casos clínicos</span></div></div>'+
-  accBanner()+'<div class="sec-title"><h2>Ferramentas</h2></div><div class="tiles">'+tile("#/pacientes","paw","c6","Pacientes","Prontuário · peso · vacinas · fotos")+tile("#/materiais","syringe","c2","Materiais","Instrumental e insumos com fotos")+
+  accBanner()+agHomeCard()+'<div class="sec-title"><h2>Ferramentas</h2></div><div class="tiles">'+tile("#/pacientes","paw","c6","Pacientes","Prontuário · peso · vacinas · fotos")+tile("#/agenda","clock","c2","Agenda","Retornos · vacinas · lembretes")+tile("#/materiais","syringe","c2","Materiais","Instrumental e insumos com fotos")+
   tile("#/apostila","bookopen","c8","Apostila","Farmacologia · 174 páginas")+  tile("#/plantao","bolt","c3","Modo Plantão","Doses de emergência · RCP")+tile("#/protocolos","heart","c3","Protocolos","DVG · obstrução · convulsão")+
   tile("#/procedimentos","syringe","c5","Procedimentos","Passo a passo p/ estagiários")+tile("#/internacao","clock","c2","Internação","Medicações · SBAR")+
   tile("#/calc/dose","calc","c1","Calculadora de doses","mg, mL e comprimidos")+tile("#/calc/rcp","heart","c3","RCP & emergência","Doses por peso")+
@@ -822,7 +828,7 @@ function vReg(){return '<div class="stack"><h1>Legislação & receituário</h1>'
 function vSettings(){const D=S.doc;const t=store.get("theme","auto");
   const inp=(k,l,ph)=>'<div class="field"><label>'+l+'</label><input class="inp" value="'+esc(D[k]||"")+'" placeholder="'+(ph||"")+'" oninput="S.doc.'+k+'=this.value;store.set(\'doc\',S.doc)" /></div>';
   return '<div class="stack"><h1>Ajustes</h1><div class="card"><h3>Dados do prescritor</h3><p class="sm muted" style="margin:4px 0 10px">Ficam salvos somente neste aparelho e aparecem no receituário.</p><div class="grid g2m">'+inp("nome","Nome completo")+inp("crmv","CRMV (nº/UF)","12345/SP")+inp("clinica","Clínica/Hospital")+inp("tel","Telefone")+'</div><div style="margin-top:12px">'+inp("end","Endereço")+'</div></div>'+
-  (AUTH_ON?vConta():"")+vBackup()+
+  (AUTH_ON?vConta():"")+vBackup()+vInstalar()+
   '<div class="card"><h3>Aparência</h3><div class="row wrapf" style="margin-top:10px">'+[["auto","Automático"],["light","Claro"],["dark","Escuro"]].map(([k,l])=>'<button class="btn '+(t===k?"on":"")+'" onclick="store.set(\'theme\',\''+k+'\');applyTheme();rerender()">'+l+'</button>').join("")+'</div></div>'+
   '<div class="card"><h3>Conteúdo do app</h3><p class="sm muted" style="margin:4px 0 10px">Versão do banco de dados: '+dataVer()+' · '+DRUGS.length+' fármacos. O app baixa atualizações de conteúdo automaticamente quando há internet (sem precisar instalar novo APK).</p><button class="btn" onclick="checkDataUpdate(true)">'+ic("search",18)+' Verificar atualização agora</button></div>'+
   '<div class="card"><h3>Dados locais</h3><p class="sm muted" style="margin:4px 0 10px">'+S.favs.size+' favoritos · '+S.done.size+' casos estudados · '+S.rx.items.length+' itens na receita</p><button class="btn" onclick="if(confirm(\'Apagar favoritos, histórico e receita deste aparelho?\')){[\'favs\',\'recent\',\'doneCases\',\'rx\',\'calcW\'].forEach(k=>{try{localStorage.removeItem(\'lmv_\'+k)}catch(e){}});location.reload()}">'+ic("trash",18)+' Apagar dados locais</button></div>'+
@@ -863,6 +869,8 @@ function authGate(){if(!AUTH_ON)return;const a=store.get("auth",null);
 const LOGO = document.querySelector(".brand img").getAttribute("src");
 applyTheme();
 authGate();
+if(!window.Capacitor&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();S.pwaEvt=e});
 if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener&&matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme);
 route();
 </script>

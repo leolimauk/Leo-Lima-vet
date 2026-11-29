@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Clínica Vet Pro — o app do médico-veterinário</title>
+<meta name="description" content="Bulário com 417 fármacos e doses para 10 espécies, calculadoras, Modo Plantão, diagnóstico, receitas, prontuário com fotos e apostila. Funciona sem internet. Teste grátis por 7 dias." />
+<meta property="og:title" content="Clínica Vet Pro — o app do médico-veterinário" />
+<meta property="og:description" content="Doses por espécie, Modo Plantão, diagnóstico, receitas e prontuário. Teste grátis por 7 dias." />
+<meta property="og:image" content="img/print-1-app.jpg" />
+<link rel="icon" href="../pwa/icon-192.png" />
+<style>
+:root{--bg:#06101f;--card:#0d1b2e;--line:#1e3350;--ink:#e2e8f0;--muted:#94a3b8;--acc:#2dd4bf;--acc2:#14b8a6;--wa:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.brand img{width:36px;height:36px;border-radius:10px}
+.brand b{color:var(--acc)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;padding:24px 0 40px}
+h1{font-size:clamp(32px,5.5vw,54px);line-height:1.05;letter-spacing:-.02em;font-weight:900}
+h1 span{color:var(--acc)}
+.lead{color:#cbd5e1;font-size:18px;margin:16px 0 22px;max-width:34em}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:999px;font-weight:800;text-decoration:none;font-size:16px;border:2px solid transparent}
+.btn.pri{background:var(--acc);color:#042f2e}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.ghost{border-color:var(--line);color:var(--ink)}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+.video{border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:340px;margin:0 auto;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.video video{width:100%;display:block}
+section{padding:40px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.01em;margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.f .e{font-size:26px}
+.f b{display:block;margin:6px 0 4px;font-size:17px}
+.f p{color:var(--muted);font-size:14.5px}
+.shots{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.shots img{height:430px;border-radius:18px;border:1px solid var(--line);scroll-snap-align:start;flex:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.stat b{display:block;font-size:28px;color:var(--acc)}
+.stat span{color:var(--muted);font-size:13px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:700}
+.faq p{color:#cbd5e1;margin-top:8px;font-size:15px}
+.cta{text-align:center;padding:48px 0}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 0 40px;border-top:1px solid var(--line)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.shots img{height:360px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><img src="../pwa/icon-192.png" alt="" /><span>Clínica Vet <b>Pro</b></span></div><a class="btn ghost" style="padding:9px 16px;font-size:14px" href="../">Entrar no app</a></header>
+
+<div class="hero">
+ <div>
+  <h1>A resposta certa, <span>na hora do plantão.</span></h1>
+  <p class="lead">Bulário com doses para 10 espécies, calculadoras, Modo Plantão, apoio ao diagnóstico, receitas e prontuário com fotos — tudo no celular e funcionando sem internet.</p>
+  <div class="btns"><a class="btn pri" href="../">🎁 Teste grátis por 7 dias</a><a class="btn wa" id="wa1" href="#" target="_blank" rel="noopener">💬 Assinar pelo WhatsApp</a></div>
+  <p class="note">Sem cartão para testar. Android (APK e em breve na Play Store), iPhone e computador pelo navegador.</p>
+  <div class="stats"><div class="stat"><b>417</b><span>fármacos</span></div><div class="stat"><b>10</b><span>espécies</span></div><div class="stat"><b>62</b><span>casos clínicos</span></div><div class="stat"><b>174</b><span>páginas de apostila</span></div></div>
+ </div>
+ <div class="video"><video src="video.mp4" poster="img/poster.jpg" controls playsinline preload="none"></video></div>
+</div>
+
+<section>
+ <h2>Tudo o que você usa na rotina, em um só app</h2>
+ <p class="sub">Feito por médico-veterinário, para médicos-veterinários e estudantes.</p>
+ <div class="grid">
+  <div class="f"><div class="e">💊</div><b>Bulário completo</b><p>417 monografias com doses por espécie (cão, gato, equino, bovino, pequenos ruminantes, suínos, aves, répteis, coelhos e roedores), on-label e extra-label.</p></div>
+  <div class="f"><div class="e">🧮</div><b>Calculadoras</b><p>Dose em mg, mL, comprimidos e gotas, fluidoterapia, infusão contínua, superfície corporal, ajuste para doença renal e hepática e interações perigosas.</p></div>
+  <div class="f"><div class="e">🚨</div><b>Modo Plantão</b><p>Doses de emergência prontas pelo peso, cronômetro de RCP e protocolos passo a passo.</p></div>
+  <div class="f"><div class="e">🔬</div><b>Diagnóstico</b><p>Hemograma, bioquímica, gasometria, atlas de dermatologia e radiologia com imagens reais, toxicologia e assistentes.</p></div>
+  <div class="f"><div class="e">🐾</div><b>Prontuário com fotos</b><p>Ficha do paciente, exame físico, mapa corporal, odontograma, peso, vacinas, agenda e backup.</p></div>
+  <div class="f"><div class="e">📝</div><b>Receitas e documentos</b><p>Receita simples e de controle especial, termos, atestados e laudos em PDF — envie pelo WhatsApp.</p></div>
+  <div class="f"><div class="e">📚</div><b>Para estudar</b><p>Casos clínicos, quiz no estilo de concursos e residências e apostila de farmacologia de 174 páginas.</p></div>
+  <div class="f"><div class="e">📶</div><b>Funciona offline</b><p>Depois do primeiro acesso, use no campo, na fazenda ou no plantão sem sinal.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>Veja por dentro</h2>
+ <p class="sub">Arraste para o lado.</p>
+ <div class="shots"><img src="img/print-1-app.jpg" alt="Tela inicial" loading="lazy" /><img src="img/print-2-bulario.jpg" alt="Bulário" loading="lazy" /><img src="img/print-3-calc.jpg" alt="Calculadora" loading="lazy" /><img src="img/print-4-plantao.jpg" alt="Modo Plantão" loading="lazy" /><img src="img/print-5-diag.jpg" alt="Diagnóstico" loading="lazy" /><img src="img/print-6-receita.jpg" alt="Receitas" loading="lazy" /><img src="img/print-7-estudo.jpg" alt="Estudo" loading="lazy" /><img src="img/print-8-offline.jpg" alt="Offline" loading="lazy" /></div>
+</section>
+
+<section class="faq">
+ <h2>Perguntas frequentes</h2>
+ <details><summary>Como funciona o teste grátis?</summary><p>Abra o app, toque em “Teste grátis”, crie sua conta com e-mail e senha e confirme pelo link que chega no seu e-mail. São 7 dias com acesso ao conteúdo do app (a apostila completa é exclusiva para assinantes).</p></details>
+ <details><summary>Como faço para assinar?</summary><p>Fale com a gente pelo WhatsApp — enviamos os planos e liberamos o seu acesso no mesmo e-mail do teste.</p></details>
+ <details><summary>Funciona no iPhone?</summary><p>Sim, pelo navegador (Safari): abra o app e toque em Compartilhar → “Adicionar à Tela de Início”. Ele fica com ícone e funciona offline.</p></details>
+ <details><summary>Posso usar em mais de um aparelho?</summary><p>O acesso é individual e funciona em um aparelho por vez. Ao entrar em outro, o anterior é desconectado.</p></details>
+ <details><summary>Meus dados de pacientes ficam seguros?</summary><p>Fichas, fotos e receitas ficam somente no seu aparelho, protegidas pelo login. Use o botão de backup para guardar uma cópia no seu Drive.</p></details>
+ <details><summary>O app substitui o julgamento clínico?</summary><p>Não. É uma ferramenta de apoio baseada em referências consagradas de farmacologia veterinária; confira sempre a bula do produto e a situação do paciente.</p></details>
+</section>
+
+<div class="cta"><h2>Comece hoje</h2><p class="sub">Teste grátis por 7 dias. Assine quando quiser.</p><div class="btns" style="justify-content:center"><a class="btn pri" href="../">🎁 Começar o teste grátis</a><a class="btn wa" id="wa2" href="#" target="_blank" rel="noopener">💬 Falar no WhatsApp</a></div></div>
+</div>
+<footer>Clínica Vet Pro · <a href="../legal/privacidade.html">Política de Privacidade</a> · <a href="../legal/excluir-conta.html">Excluir conta</a></footer>
+<script>
+var wa="https://wa.me/5521999513314?text="+encodeURIComponent("Olá! Quero assinar o Clínica Vet Pro.");
+document.getElementById("wa1").href=wa;document.getElementById("wa2").href=wa;
+</script>
+</body>
+</html>
