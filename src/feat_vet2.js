@@ -8,8 +8,7 @@ function loadMod(k,d){if(!S[k])S[k]=store.get("m_"+k,d);return S[k]}
 function addDays(d,n){const x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
 function dBR(d){return d.toLocaleDateString("pt-BR")}
 function parseDate(s){if(!s)return null;const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;return new Date(+m[1],+m[2]-1,+m[3],12)}
-function printBlock(title,inner,nome){const D=S.doc;document.getElementById("printArea").innerHTML='<div class="rx-page"><div class="rx-h"><b>'+esc(D.clinica||title)+'</b>'+(D.nome?'<br/>Médico(a)-Veterinário(a): '+esc(D.nome)+(D.crmv?" — CRMV "+esc(D.crmv):""):"")+'<br/><small>'+esc(D.end||"")+(D.tel?" · "+esc(D.tel):"")+'</small></div>'+inner+'</div>';
-  if(window.AndroidPrint&&AndroidPrint.print){setTimeout(()=>{try{AndroidPrint.print(nome||title)}catch(e){}},250);return}try{window.print()}catch(e){}}
+function printBlock(title,inner,nome){lhPrint(lhPage(inner,{tag:nome||title,sign:false}),nome||title)}
 
 /* ---------- 1. Interpretação laboratorial ---------- */
 function vLab(arg){arg=arg||"exames";const L=loadMod("lab",{sp:"dog",v:{}});
@@ -133,7 +132,7 @@ function vDocs(arg){arg=arg||"ficha";loadMod("dc",{});const R=S.rx||{},P=R.pat||
  (S.doc.nome?"":'<div class="note warn">Preencha seu nome, CRMV e clínica em <a href="#/ajustes">Ajustes</a> para sair no cabeçalho e na assinatura.</div>')+
  '<div class="actions"><button class="btn pri" onclick="docPrint(\''+arg+'\')">'+ic("print",18)+' Imprimir / PDF</button><button class="btn" onclick="copy(docBody(\''+arg+'\'))">'+ic("copy",18)+' Copiar texto</button><button class="btn" onclick="if(confirm(\'Limpar os dados do documento?\')){S.dc={_init:1};saveMod(\'dc\');rerender()}">'+ic("trash",18)+' Limpar</button></div>'+
  '<div class="card"><h3>Pré-visualização</h3><pre class="sm" style="white-space:pre-wrap;font-family:inherit;margin:8px 0 0">'+esc(docBody(arg))+'</pre></div></div>'}
-function docPrint(t){const txt=docBody(t);printBlock("Documento",'<pre style="white-space:pre-wrap;font-family:Georgia,serif;font-size:13.5px;line-height:1.6">'+esc(txt)+'</pre>',(DOCS.find(x=>x[0]===t)||["","Documento"])[1])}
+function docPrint(t){const txt=docBody(t);printBlock("Documento",'<pre style="white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.6;margin:0">'+esc(txt)+'</pre>',(DOCS.find(x=>x[0]===t)||["","Documento"])[1])}
 
 /* ---------- 3. Vacinação e prevenção ---------- */
 function vVac(arg){arg=arg||"dog";const V=VACS[arg]||VACS.dog;const C=loadMod("vacc",{sp:"dog",nasc:"",risco:"n"});

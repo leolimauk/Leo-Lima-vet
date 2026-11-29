@@ -5,8 +5,8 @@ function supHtml(exp){const nat=!!window.Capacitor;return nat?'<div style="margi
 // Contas criadas no Firebase ANTES desta data continuam liberadas sem cadastro em "usuarios" (assinantes antigos).
 const ACC_CUTOFF=Date.parse("2026-11-26T12:00:00Z");
 const FS_BASE="https://firestore.googleapis.com/v1/projects/";
-const NEWS_V="2026-11d";
-const NEWS=[["📅","Agenda","Retornos, vacinas e cirurgias, com lembrete pelo WhatsApp e no Google Agenda."],
+const NEWS_V="2026-11e";
+const NEWS=[["🎨","Papel timbrado","Envie o logo da clínica e escolha a cor: receitas, prontuários, laudos e documentos saem com layout elegante."],["📅","Agenda","Retornos, vacinas e cirurgias, com lembrete pelo WhatsApp e no Google Agenda."],
  ["🐾","Ficha do paciente","Exame físico detalhado, mapa corporal, odontograma (Triadan) e receitas salvas."],
  ["💾","Backup","Guarde pacientes, fotos e receitas no Drive e restaure em outro celular."],
  ["🧮","Novas calculadoras","Ajuste de dose renal/hepático e doses de quimioterápicos por m²."],
