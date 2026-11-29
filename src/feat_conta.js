@@ -1,5 +1,7 @@
 /* ================= Conta: controle de acesso, teste grátis, administração, exclusão e novidades ================= */
 const APP_VER="1.0";
+const SUP_TEL="5521999513314",SUP_TXT="+55 (21) 99951-3314";
+function supHtml(exp){const nat=!!window.Capacitor;return nat?'<div style="margin-top:8px">Suporte: <b>'+SUP_TXT+'</b></div>':'<div style="margin-top:10px"><a class="btn sm" style="background:#16a34a;border-color:#16a34a;color:#fff;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+SUP_TEL+'?text='+encodeURIComponent(exp?"Olá! Meu teste grátis do Clínica Vet Pro terminou e quero assinar.":"Olá! Preciso de ajuda com o Clínica Vet Pro.")+'">💬 Falar no WhatsApp '+SUP_TXT+'</a></div>'}
 // Contas criadas no Firebase ANTES desta data continuam liberadas sem cadastro em "usuarios" (assinantes antigos).
 const ACC_CUTOFF=Date.parse("2026-11-26T12:00:00Z");
 const FS_BASE="https://firestore.googleapis.com/v1/projects/";
@@ -21,9 +23,10 @@ function dLong(ms){return new Date(ms).toLocaleDateString("pt-BR")}
 async function accPid(){let p=store.get("pid","");if(p)return p;try{const r=await fetch("https://identitytoolkit.googleapis.com/v1/projects?key="+FB.apiKey);const j=await r.json();if(j.projectId){store.set("pid",j.projectId);return j.projectId}}catch(e){}return ""}
 
 /* ---------- verificação de acesso (chamada após validar o login) ---------- */
+async function accUser(){try{const T=await apxTok();const j=await idt("lookup",{idToken:T.tok});return (j.users&&j.users[0])||{}}catch(e){return null}}
 async function accCreated(){try{const T=await apxTok();const j=await idt("lookup",{idToken:T.tok});return +((j.users&&j.users[0]&&j.users[0].createdAt)||0)}catch(e){return 0}}
 async function accCheck(force){const a=accGetAuth();if(!a)return;
- if(!force&&a.accT&&Date.now()-a.accT<30*60e3){accApply();return}
+ if(!force&&a.accT&&Date.now()-a.accT<30*60e3&&!(a.acc&&a.acc.st==="verif")){accApply();return}
  let acc;
  try{const T=await apxTok();store.set("pid",T.pid);const j=await apxFS("GET","usuarios/"+encodeURIComponent(a.email.toLowerCase()));const f=j.fields||{};
   acc={st:f.ativo&&f.ativo.booleanValue===false?"off":"ok",exp:f.expira&&f.expira.timestampValue?Date.parse(f.expira.timestampValue):0,trial:!!(f.trial&&f.trial.booleanValue)}}
@@ -31,14 +34,16 @@ async function accCheck(force){const a=accGetAuth();if(!a)return;
   if(e.status===404){const c=await accCreated();acc=(!c||c<ACC_CUTOFF)?{st:"ok",legacy:1}:{st:"novo"}}
   else if(e.status===403){acc={st:"ok",legacy:1}} // regras antigas no Firestore: mantém o comportamento anterior
   else{accApply();return}} // sem internet: usa o último estado salvo
+ if(acc.trial&&acc.st==="ok"){const u=await accUser();if(u&&u.emailVerified===false){acc.st="verif";if(force){try{const T=await apxTok();await idt("sendOobCode",{requestType:"VERIFY_EMAIL",idToken:T.tok})}catch(e){}}}}
  const b=accGetAuth();if(!b||b.email!==a.email)return;b.acc=acc;b.accT=Date.now();store.set("auth",b);
  if(acc.legacy)ownerCheck();
  accApply()}
 function accBlockMsg(acc){if(!acc)return"";if(acc.st==="off")return"Seu acesso foi desativado. Fale com o administrador.";
  if(acc.st==="novo")return"Esta conta ainda não foi liberada pelo administrador.";
+ if(acc.st==="verif")return"Falta confirmar o seu e-mail: enviamos um link de confirmação (veja também o spam). Toque no link e depois em “Entrar” de novo.";
  if(acc.exp&&acc.exp<Date.now())return acc.trial?"Seu teste grátis terminou em "+dLong(acc.exp)+". Para continuar usando o Clínica Vet Pro, fale com o administrador.":"Seu acesso expirou em "+dLong(acc.exp)+". Fale com o administrador para renovar.";return""}
 function accApply(){const a=accGetAuth();if(!a||!a.acc)return;const m=accBlockMsg(a.acc);
- if(m){const em=a.email;store.set("auth",null);S.apx=null;S.apxT=null;showLogin(m,true);const i=document.getElementById("lgE");if(i)i.value=em}}
+ if(m){const em=a.email;store.set("auth",null);S.apx=null;S.apxT=null;showLogin(m,true);if(["off"].includes(a.acc.st)||(a.acc.exp&&a.acc.exp<Date.now())){const e=document.getElementById("lgErr");if(e)e.insertAdjacentHTML("beforeend",supHtml(1))}const i=document.getElementById("lgE");if(i)i.value=em}}
 function accBanner(){const a=accGetAuth();if(!a||!a.acc||!a.acc.exp)return"";const d=Math.ceil((a.acc.exp-Date.now())/864e5);if(d>15)return"";
  return '<div class="note '+(d<=2?"warn":"info")+'">'+(a.acc.trial?"🎁 <b>Teste grátis:</b> ":"⏳ <b>Seu acesso:</b> ")+(d<=0?"termina hoje":"faltam <b>"+d+" dia"+(d>1?"s":"")+"</b>")+" (até "+dLong(a.acc.exp)+").</div>"}
 async function ownerCheck(){try{await apxFS("GET","compradores?pageSize=1");if(!store.get("owner",false)){store.set("owner",true);rerender()}}catch(e){if(e.status===403&&store.get("owner",false)){store.set("owner",false);rerender()}}}
@@ -58,7 +63,8 @@ async function lgSignup(){const g=k=>(document.getElementById(k).value||"").trim
  try{const j=await idt("signUp",{email:em,password:pw,returnSecureToken:true});const pid=jwt(j.idToken).aud;store.set("pid",pid);const dias=S.trialD||7;
   try{await fetch(FS_BASE+pid+"/databases/(default)/documents/usuarios/"+encodeURIComponent(em)+"?currentDocument.exists=false",{method:"PATCH",headers:{"Authorization":"Bearer "+j.idToken,"Content-Type":"application/json"},
    body:JSON.stringify({fields:{ativo:{booleanValue:true},trial:{booleanValue:true},nome:{stringValue:nome.slice(0,80)},expira:{timestampValue:new Date(Date.now()+dias*864e5).toISOString()}}})})}catch(e){}
-  store.set("trialUsed",Date.now());await loginOk(j);toast("Conta criada! Seu teste grátis começou.")}
+  try{await idt("sendOobCode",{requestType:"VERIFY_EMAIL",idToken:j.idToken})}catch(e){}
+  store.set("trialUsed",Date.now());await loginOk(j);}
  catch(e){showLogin(e instanceof TypeError?"Sem conexão com a internet.":(/EMAIL_EXISTS/.test(e.message)?"Este e-mail já tem conta. Use “Entrar”.":/WEAK_PASSWORD/.test(e.message)?"Senha fraca: use pelo menos 6 caracteres.":/OPERATION_NOT_ALLOWED|ADMIN_ONLY/.test(e.message)?"O cadastro de teste está desativado no momento.":authMsg(e.message)),true)}
  finally{b.disabled=false;b.textContent="Criar conta e começar"}}
 
@@ -108,7 +114,7 @@ function vConta(){const a=accGetAuth();const PAGES="https://leolimauk.github.io/
   '<div class="row wrapf" style="gap:8px"><button class="btn" onclick="accPwd()">Alterar senha</button><button class="btn" onclick="logout()">Sair da conta</button>'+(store.get("owner",false)?'<a class="btn" href="#/admin">👥 Usuários</a>':"")+'</div>':"")+
  '<div class="list" style="margin-top:12px"><a class="item" href="'+PAGES+'privacidade.html" target="_blank" rel="noopener"><div class="t">Política de Privacidade</div></a><a class="item" href="'+PAGES+'excluir-conta.html" target="_blank" rel="noopener"><div class="t">Como excluir a conta e os dados</div></a><a class="item" href="javascript:void(0)" onclick="newsShow(true)"><div class="t">Novidades desta versão</div></a></div>'+
  (a?'<button class="btn" style="margin-top:12px;color:var(--bad)" onclick="accDelAsk()">'+ic("trash",18)+' Excluir minha conta</button>':"")+
- '<p class="xs muted" style="margin:12px 0 0">Clínica Vet Pro · versão '+APP_VER+'</p></div>'}
+ supHtml(0)+'<p class="xs muted" style="margin:12px 0 0">Clínica Vet Pro · versão '+APP_VER+'</p></div>'}
 async function accPwd(){const a=accGetAuth();if(!a)return;if(!confirm("Enviar um link para "+a.email+" para criar uma nova senha?"))return;try{await idt("sendOobCode",{requestType:"PASSWORD_RESET",email:a.email});toast("Link enviado para "+a.email)}catch(e){toast("Erro: "+(e instanceof TypeError?"sem internet":e.message))}}
 function accDelAsk(){const a=accGetAuth();if(!a)return;const ov=document.createElement("div");ov.id="delOv";ov.className="lg show";ov.style.zIndex=200;
  ov.innerHTML='<div class="box"><h2 style="margin:0 0 8px">Excluir minha conta</h2><p class="sm">Isto apaga <b>definitivamente</b> a sua conta ('+esc(a.email)+') e a liberação de acesso. Os dados salvos neste aparelho (pacientes, fotos, receitas, favoritos) também serão apagados. Esta ação não pode ser desfeita.</p><div class="field" style="margin-top:10px"><label>Confirme sua senha</label><input class="inp" id="delP" type="password" autocomplete="current-password" /></div><div class="note bad" id="delErr" style="display:none;margin-top:8px"></div><div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:1" onclick="document.getElementById(\'delOv\').remove()">Cancelar</button><button class="btn pri" id="delBtn" style="flex:1;background:var(--bad);border-color:var(--bad)" onclick="accDel()">Excluir</button></div></div>';

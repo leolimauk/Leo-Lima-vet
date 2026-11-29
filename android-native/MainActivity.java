@@ -31,6 +31,11 @@ public class MainActivity extends BridgeActivity {
     private class FileBridge {
         @JavascriptInterface
         public void share(final String name, final String base64) {
+            shareAs(name, base64, "application/pdf");
+        }
+
+        @JavascriptInterface
+        public void shareAs(final String name, final String base64, final String mime) {
             try {
                 byte[] data = Base64.decode(base64, Base64.DEFAULT);
                 File dir = new File(getCacheDir(), "docs");
@@ -43,10 +48,10 @@ public class MainActivity extends BridgeActivity {
                 final Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", f);
                 runOnUiThread(() -> {
                     Intent send = new Intent(Intent.ACTION_SEND);
-                    send.setType("application/pdf");
+                    send.setType(mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
                     send.putExtra(Intent.EXTRA_STREAM, uri);
                     send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    startActivity(Intent.createChooser(send, "Salvar ou abrir o PDF"));
+                    startActivity(Intent.createChooser(send, "Salvar ou enviar o arquivo"));
                 });
             } catch (Exception e) {
                 e.printStackTrace();

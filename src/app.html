@@ -758,7 +758,8 @@ function rxType(){const c=S.rx.items.map(i=>i.ctl);
   return["ok","Receita simples."];}
 function vRx(){const R=S.rx,P=R.pat||{},T=R.tut||{},D=S.doc;const [tc,tl]=rxType();
   const inp=(o,k,l,ph)=>'<div class="field"><label>'+l+'</label><input class="inp" value="'+esc(o[k]||"")+'" placeholder="'+(ph||"")+'" oninput="S.rx.'+(o===P?"pat":"tut")+'.'+k+'=this.value;saveRx()" /></div>';
-  return '<div class="stack"><h1>Receituário</h1>'+
+  const PL=R.pac&&typeof pcP==="function"?pcP(R.pac):null;
+  return '<div class="stack"><h1>Receituário</h1>'+(PL?'<div class="note info">📋 Vinculada à ficha de <b>'+esc(PL.nome)+'</b> — será salva no histórico do paciente ao imprimir, gerar PDF ou enviar. <a href="javascript:void(0)" onclick="delete S.rx.pac;saveRx();rerender()">Desvincular</a></div>':"")+
   (!D.nome?'<div class="note info">Cadastre seu nome e CRMV em <a href="#/ajustes">Ajustes</a> para que apareçam na receita.</div>':"")+
   '<div class="card"><h3>Paciente</h3><div class="grid g2m" style="margin-top:10px">'+inp(P,"nome","Nome do animal")+'<div class="field"><label>Espécie</label><select class="inp" onchange="S.rx.pat.sp=this.value;saveRx()">'+SP.map(s=>'<option '+(P.sp===s.n?"selected":"")+'>'+s.n+'</option>').join("")+'</select></div>'+inp(P,"raca","Raça")+inp(P,"idade","Idade")+inp(P,"sexo","Sexo")+inp(P,"peso","Peso (kg)")+'</div></div>'+
   '<div class="card"><h3>Tutor</h3><div class="grid g2m" style="margin-top:10px">'+inp(T,"nome","Nome completo")+inp(T,"cpf","CPF/RG")+inp(T,"end","Endereço completo","obrigatório em receitas de controle")+inp(T,"tel","Telefone")+'</div></div>'+
@@ -777,7 +778,7 @@ function rxText(){const R=S.rx,P=R.pat||{},T=R.tut||{},D=S.doc;const L=[];
   L.push("Tutor: "+(T.nome||"")+(T.cpf?" | Doc.: "+T.cpf:"")+(T.end?" | End.: "+T.end:"")+(T.tel?" | Tel.: "+T.tel:""));L.push("");
   R.items.forEach((it,i)=>{L.push((i+1)+". "+it.n+(it.pres?" — "+it.pres:"")+(it.qty?" .......... "+it.qty:""));L.push("   "+(it.pos||""));});
   if(R.obs){L.push("");L.push("Orientações: "+R.obs)}L.push("");L.push((D.end?D.end+" — ":"")+new Date().toLocaleDateString("pt-BR"));return L.join("\n");}
-function printRx(){const R=S.rx,P=R.pat||{},T=R.tut||{},D=S.doc;const c=R.items.map(i=>i.ctl);const two=c.some(x=>["C1","CTL","ATB","A1","B1","C5","CANN"].includes(x));
+function printRx(){if(typeof rxSalvaPac==="function")rxSalvaPac();const R=S.rx,P=R.pat||{},T=R.tut||{},D=S.doc;const c=R.items.map(i=>i.ctl);const two=c.some(x=>["C1","CTL","ATB","A1","B1","C5","CANN"].includes(x));
   const page=via=>'<div class="rx-page">'+(via?'<div style="text-align:right;font-weight:bold;font-size:12px;margin-bottom:4px">'+via+'</div>':"")+'<div class="rx-h"><b>'+esc(D.clinica||"Receituário Veterinário")+'</b><br/>'+esc(D.nome?"Médico(a)-Veterinário(a): "+D.nome:"")+(D.crmv?" — CRMV "+esc(D.crmv):"")+'<br/><small>'+esc(D.end||"")+(D.tel?" · "+esc(D.tel):"")+'</small>'+'</div>'+
    (two?'<p><b>'+(c.includes("ATB")&&!c.some(x=>["C1","CTL","A1","B1"].includes(x))?"RECEITA DE ANTIMICROBIANO":"RECEITUÁRIO DE CONTROLE ESPECIAL")+'</b></p>':"")+
    '<p><b>Paciente:</b> '+esc(P.nome||"")+' &nbsp; <b>Espécie:</b> '+esc(P.sp||"")+' &nbsp; <b>Raça:</b> '+esc(P.raca||"")+' &nbsp; <b>Idade:</b> '+esc(P.idade||"")+' &nbsp; <b>Sexo:</b> '+esc(P.sexo||"")+' &nbsp; <b>Peso:</b> '+esc(P.peso||"")+' kg<br/><b>Tutor:</b> '+esc(T.nome||"")+(T.cpf?" &nbsp; <b>Doc.:</b> "+esc(T.cpf):"")+'<br/><b>Endereço:</b> '+esc(T.end||"")+(T.tel?" &nbsp; <b>Tel.:</b> "+esc(T.tel):"")+'</p><hr/>'+
@@ -821,7 +822,7 @@ function vReg(){return '<div class="stack"><h1>Legislação & receituário</h1>'
 function vSettings(){const D=S.doc;const t=store.get("theme","auto");
   const inp=(k,l,ph)=>'<div class="field"><label>'+l+'</label><input class="inp" value="'+esc(D[k]||"")+'" placeholder="'+(ph||"")+'" oninput="S.doc.'+k+'=this.value;store.set(\'doc\',S.doc)" /></div>';
   return '<div class="stack"><h1>Ajustes</h1><div class="card"><h3>Dados do prescritor</h3><p class="sm muted" style="margin:4px 0 10px">Ficam salvos somente neste aparelho e aparecem no receituário.</p><div class="grid g2m">'+inp("nome","Nome completo")+inp("crmv","CRMV (nº/UF)","12345/SP")+inp("clinica","Clínica/Hospital")+inp("tel","Telefone")+'</div><div style="margin-top:12px">'+inp("end","Endereço")+'</div></div>'+
-  (AUTH_ON?vConta():"")+
+  (AUTH_ON?vConta():"")+vBackup()+
   '<div class="card"><h3>Aparência</h3><div class="row wrapf" style="margin-top:10px">'+[["auto","Automático"],["light","Claro"],["dark","Escuro"]].map(([k,l])=>'<button class="btn '+(t===k?"on":"")+'" onclick="store.set(\'theme\',\''+k+'\');applyTheme();rerender()">'+l+'</button>').join("")+'</div></div>'+
   '<div class="card"><h3>Conteúdo do app</h3><p class="sm muted" style="margin:4px 0 10px">Versão do banco de dados: '+dataVer()+' · '+DRUGS.length+' fármacos. O app baixa atualizações de conteúdo automaticamente quando há internet (sem precisar instalar novo APK).</p><button class="btn" onclick="checkDataUpdate(true)">'+ic("search",18)+' Verificar atualização agora</button></div>'+
   '<div class="card"><h3>Dados locais</h3><p class="sm muted" style="margin:4px 0 10px">'+S.favs.size+' favoritos · '+S.done.size+' casos estudados · '+S.rx.items.length+' itens na receita</p><button class="btn" onclick="if(confirm(\'Apagar favoritos, histórico e receita deste aparelho?\')){[\'favs\',\'recent\',\'doneCases\',\'rx\',\'calcW\'].forEach(k=>{try{localStorage.removeItem(\'lmv_\'+k)}catch(e){}});location.reload()}">'+ic("trash",18)+' Apagar dados locais</button></div>'+
