@@ -701,8 +701,8 @@ function fixedDoseCard(d,sp){const e=d.d[sp];lastCalc=null;
 function filterDoseSel(v){const q=norm(v);const s=document.getElementById("cDrug");const sp=S.calcSp;const ok=d=>!q||d._s.includes(q);const lc=DRUGS.filter(d=>d.d[sp]&&d.d[sp][0]!=null&&ok(d)),lf=DRUGS.filter(d=>d.d[sp]&&d.d[sp][0]==null&&ok(d)),list=lc.concat(lf);
   s.innerHTML=doseOpts(lc,lf);if(list.length&&!list.find(x=>x.id===S.calcDrug)){S.calcDrug=list[0].id;rerender();document.getElementById("cFind").value=v;document.getElementById("cFind").focus()}}
 function tabFit(n,tab,un){un=un||"mg";const q=Math.round(n*4)/4,err=n>0?(q-n)/n:0;
-  if(q>0&&Math.abs(err)<=0.15)return{ok:1,q,txt:frac(n)+" comprimido"+(q>1?"s":"")+" ("+fmt(Math.round(q*tab*100)/100)+" "+un+")",err};
-  const near=q>0?q:0.25;return{ok:0,q:0,txt:"não dá para fracionar com precisão — o pedaço mais próximo ("+frac(near)+" = "+fmt(Math.round(near*tab*100)/100)+" "+un+") daria "+(near>n?"+":"")+Math.round((near-n)/n*100)+"% da dose. Peça "+fmt(+(n*tab).toPrecision(3))+" "+un+" por dose em farmácia de manipulação.",err}}
+  if(q>0&&Math.abs(err)<=0.15)return{ok:1,q,txt:frac(n)+" comprimido"+(q>1?"s":"")+" ("+fmt(Math.round(q*tab*100)/100,q*tab<10?2:1)+" "+un+")",err};
+  const near=q>0?q:0.25;return{ok:0,q:0,txt:"não dá para fracionar com precisão — o pedaço mais próximo ("+frac(near)+" = "+fmt(Math.round(near*tab*100)/100,near*tab<10?2:1)+" "+un+") daria "+(near>n?"+":"")+Math.round((near-n)/n*100)+"% da dose. Peça "+fmt(+(n*tab).toPrecision(3))+" "+un+" por dose em farmácia de manipulação.",err}}
 function perDay(f){const m=String(f||"").match(/q\s*(\d+(?:[.,]\d+)?)\s*(?:[–-]\s*(\d+(?:[.,]\d+)?))?\s*h/i);if(!m)return null;const a=parseFloat(m[1].replace(",",".")),b=m[2]?parseFloat(m[2].replace(",",".")):a;if(!(a>0)||b>24)return null;return[24/b,24/a]}
 function amtTxt(x,un){return un==="mg"&&x>=1000?fmt(Math.round(x/10)/100)+" g":fmt(+x.toPrecision(4))+" "+un}
 function frac(n){const q=Math.round(n*4)/4;const w=Math.floor(q),r=q-w;const m={0:"",0.25:"¼",0.5:"½",0.75:"¾"}[r];return (w?w+(m?" "+m:""):(m||"0"))}
