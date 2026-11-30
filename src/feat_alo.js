@@ -38,7 +38,8 @@ function aloFarmSug(v){const q=norm(v||"");const el=document.getElementById("alo
  el.innerHTML=L.map(i=>'<a class="item" href="javascript:void(0)" onclick="S.aloF='+i+';S.aloN=\'\';rerender()"><div class="t">'+esc(farmTit(FARM[i][0]))+'</div><div class="s one">'+esc(FARM[i][2]||farmCls(FARM[i][1]))+'</div></a>').join("")}
 
 CALC.extra=function(){
- const sp=S.calcSp;const fi=S.aloF!=null&&FARM[S.aloF]?S.aloF:null;const nome=fi!=null?farmTit(FARM[fi][0]):(S.aloN||"");const m=fi!=null&&FARM[fi][7]?DRUGS.find(d=>d.n===FARM[fi][7]):null;
+ const sp=S.calcSp;const fi=S.aloF!=null&&FARM[S.aloF]?S.aloF:null;const hd=fi!=null&&typeof hdFor==="function"?hdFor(fi):null;
+ if(fi!==S.aloHdF){S.aloHdF=fi;if(hd){S.aloD=hd[0];S.aloI=hd[1]}else if(fi!=null){S.aloD="";S.aloI=12}}const nome=fi!=null?farmTit(FARM[fi][0]):(S.aloN||"");const m=fi!=null&&FARM[fi][7]?DRUGS.find(d=>d.n===FARM[fi][7]):null;
  calcRun=calcAlo;
  return '<h2>Estimativa de dose extra-label</h2><p class="muted sm" style="margin:4px 0 12px">Para fármacos de uso humano <b>sem dose veterinária</b>. Converte a dose humana adulta da bula para a espécie por superfície corporal e por alometria (peso<sup>0,75</sup>). É um ponto de partida, não uma dose validada.</p>'+
  '<div class="field"><label>Fármaco (farmácia humana)</label>'+(nome?'<div class="row between" style="gap:8px"><b>'+esc(nome)+'</b><button class="btn sm" onclick="S.aloF=null;S.aloN=\'\';rerender()">Trocar</button></div>':'<div class="search">'+ic("search")+'<input class="inp" placeholder="Buscar na lista CMED ou digitar o nome" oninput="S.aloN=this.value;aloFarmSug(this.value)" autocomplete="off" /></div><div id="aloSug" class="list" style="margin-top:6px"></div>')+'</div>'+
@@ -47,6 +48,7 @@ CALC.extra=function(){
  f("aW","Peso do animal (kg)",weightFor(sp))+
  '<div class="field"><label>Dose humana da bula</label><select class="inp" id="aU" onchange="calcRun()"><option value="mg">mg por tomada (adulto)</option><option value="mgkg">mg/kg por tomada</option></select></div>'+
  f("aD","Dose humana",S.aloD||"",'placeholder="ex.: 500"')+f("aI","Intervalo humano (horas)",S.aloI||12)+f("aT","Comprimido/cápsula disponível (mg)","",'placeholder="opcional"')+f("aC","Solução/suspensão (mg/mL)","",'placeholder="opcional"')+'</div>'+
+ (hd?'<div class="note info" style="margin-top:10px">📋 Dose adulta de referência (bula): <b>'+fmt(hd[0])+' mg a cada '+hd[1]+' h</b>'+(hd[2]?' — '+esc(hd[2]):"")+'. Já preenchida acima — confira a bula do produto que o tutor vai comprar.</div>':(fi!=null?'<div class="note" style="margin-top:10px">Digite a dose adulta que consta na bula do produto.</div>':""))+
  '<div id="aOut" style="margin-top:14px"></div>'+
  '<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">Registro do uso extra-label</h3><div class="field"><label for="aJ">Justificativa clínica</label><textarea class="inp" id="aJ" rows="2" placeholder="ex.: ausência de produto veterinário registrado para a indicação; literatura: ...">'+esc(S.aloJ||"")+'</textarea></div>'+
  '<label class="row" style="gap:8px;margin-top:8px;align-items:flex-start"><input type="checkbox" id="aK" '+(S.aloK?"checked":"")+' onchange="S.aloK=this.checked" style="margin-top:3px" /><span class="sm">O tutor foi informado sobre o uso extra-label, os riscos e as alternativas, e consentiu.</span></label>'+

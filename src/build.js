@@ -33,6 +33,7 @@ const data = { v: Date.now(), qx: QX, derm: DERM, drugs: D, ig: IG, inter: INTER
 const ICONS = {
   back: "M15 18l-6-6 6-6", search: "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M20 20l-4-4",
   moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z", sun: "M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z M12 1v2 M12 21v2 M4.2 4.2l1.4 1.4 M18.4 18.4l1.4 1.4 M1 12h2 M21 12h2 M4.2 19.8l1.4-1.4 M18.4 5.6l1.4-1.4",
+  grid: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
   home: "M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
   pill: "M10.5 20.5a5 5 0 0 1-7.07-7.07l10-10a5 5 0 0 1 7.07 7.07z M8.5 8.5l7 7",
   calc: "M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M8 6h8v4H8z M8.5 14h.01 M12 14h.01 M15.5 14h.01 M8.5 18h.01 M12 18h.01 M15.5 18h.01",
@@ -67,7 +68,7 @@ const ICONS = {
 };
 const logo = rd("logo.uri").trim();
 const svg = n => `<svg class="i" viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
-let html = rd("app.html").replace("/*__FEAT__*/", () => rd("feat_vet.js")+"\n"+rd("feat_vet2.js")+"\n"+rd("feat_vet3.js")+"\n"+rd("feat_radio.js")+"\n"+rd("feat_apx.js")+"\n"+rd("feat_conta.js")+"\n"+rd("feat_pac.js")+"\n"+rd("feat_pac2.js")+"\n"+rd("feat_corpo.js")+"\n"+rd("feat_mat.js")+"\n"+rd("feat_extra3.js")+"\n"+rd("feat_timbre.js")+"\n"+rd("feat_farm.js")+"\n"+rd("feat_alo.js"));
+let html = rd("app.html").replace("/*__FEAT__*/", () => rd("feat_vet.js")+"\n"+rd("feat_vet2.js")+"\n"+rd("feat_vet3.js")+"\n"+rd("feat_radio.js")+"\n"+rd("feat_apx.js")+"\n"+rd("feat_conta.js")+"\n"+rd("feat_pac.js")+"\n"+rd("feat_pac2.js")+"\n"+rd("feat_corpo.js")+"\n"+rd("feat_mat.js")+"\n"+rd("feat_extra3.js")+"\n"+rd("feat_timbre.js")+"\n"+rd("feat_farm.js")+"\n"+rd("feat_alo.js")+"\n"+rd("feat_hd.js")+"\n"+rd("feat_nav.js"));
 const FBKEY=(()=>{try{return JSON.parse(rd("firebase.json")).apiKey||""}catch(e){return ""}})();
 html=html.replace("__FB_KEY__",FBKEY);
 html=html.replace("/*__FARM__*/[]",()=>rd("farmacia.json").replace(/<\//g,"<\\/"));

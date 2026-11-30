@@ -166,6 +166,13 @@ textarea.inp{min-height:84px;resize:vertical}
 .az{position:sticky;top:0;z-index:2;background:var(--bg);font-weight:900;color:var(--muted);font-size:13px;padding:6px 4px 2px}
 .ctiles .tile{flex-direction:row;align-items:center;min-height:0;padding:11px 12px;gap:10px;text-align:left;cursor:pointer;font:inherit}
 .ctiles .tile .ic{flex:none;font-size:18px}.ctiles .tile b{display:block;font-size:13.5px;line-height:1.2}
+.mgrid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:640px){.mgrid{grid-template-columns:1fr 1fr}}
+.mrow{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 12px;text-decoration:none;color:var(--ink)}
+.mrow .ic{flex:none;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center}
+.mrow b{display:block;font-size:14.5px}.mrow small{display:block;color:var(--muted);font-size:12px}
+.side-h{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px 12px 2px}
+.side{overflow-y:auto}
 .list{display:flex;flex-direction:column;gap:8px}
 .item{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);cursor:pointer}
 .item:active{background:var(--surface-2)}
@@ -410,8 +417,7 @@ function toggleTheme(){const t=store.get("theme","auto");const dark=t==="dark"||
 
 /* ================= Router ================= */
 const AFTER=[];
-const NAV=[["#/","Início","home"],["#/bulario","Bulário","pill"],["#/diag","Diagnóst.","search"],["#/calc","Cálculos","calc"],["#/tox","Toxicologia","alert"]];
-const SIDE=NAV.concat([["#/pacientes","Pacientes","paw"],["#/agenda","Agenda","clock"],["#/farmacia","Farmácia humana (1.896)","pill"],["#/exoticos","Exóticos","paw"],["#/materiais","Materiais e instrumentos","syringe"],["#/casos","Casos clínicos","book"],["#/derm","Dermatologia","paw"],["#/escalas","Escalas clínicas","gauge"],["#/apostila","Apostila (PDF)","bookopen"],["#/plantao","Modo Plantão","bolt"],["#/protocolos","Protocolos de emergência","heart"],["#/procedimentos","Procedimentos","syringe"],["#/internacao","Internação","clock"],["#/fisio","Valores fisiológicos","gauge"],["#/radio","Radiologia","xray"],["#/lab","Laboratório","flask"],["#/emergencia","Emergência","cross"],["#/anestesia","Anestesia","syringe"],["#/vacinas","Vacinação","drop"],["#/repro","Reprodução","venus"],["#/producao","Produção animal","barn"],["#/docs","Documentos & termos","clip"],["#/quiz","Quiz","quiz"],["#/odontovet","Odontograma","tooth"],["#/receita","Receituário","file"],["#/favoritos","Favoritos","star"],["#/legislacao","Legislação","scale"],["#/ajustes","Ajustes","gear"]]);
+const NAV=[["#/","Início","home"],["#/bulario","Bulário","pill"],["#/calc","Cálculos","calc"],["#/pacientes","Pacientes","paw"],["#/menu","Menu","grid"]];
 function goBack(){if(history.length>1)history.back();else location.hash="#/"}
 function route(){
   const h=location.hash||"#/";const parts=h.replace(/^#\/?/,"").split("/").map(decodeURIComponent);
@@ -421,7 +427,9 @@ function route(){
   switch(page){
     case "":html=vHome();break;
     case "bulario":if(arg){html=vDrug(arg);isSub=true;sub="Bulário"}else{html=vMeds();sub="Bulário Veterinário"}break;
-    case "calc":html=vCalc(arg||"dose",parts[2]);sub="Calculadoras Clínicas";break;
+    case "calc":html=arg?vCalc(arg,parts[2]):vCalcMenu();isSub=!!arg;sub="Calculadoras Clínicas";break;
+    case "menu":html=vMenu();sub="Menu";break;
+    case "atalhos":html=vAtalhos();isSub=true;sub="Meus atalhos";break;
     case "tox":if(arg){html=vToxD(arg);isSub=true;sub="Toxicologia"}else{html=vTox();sub="Toxicologia & Interações"}break;
     case "casos":if(arg){html=vCase(arg);isSub=true;sub="Caso Clínico"}else{html=vCases();sub="Casos Clínicos"}break;
     case "receita":html=vRx();sub="Receituário";break;
@@ -463,8 +471,8 @@ function route(){
   const base="#/"+page;
   const mk=(arr,cls)=>arr.map(([href,l,i])=>'<a href="'+href+'" class="'+((href===base||(href==="#/"&&page===""))?"on":"")+'">'+ic(i,cls?20:22)+'<span>'+l+'</span></a>').join("");
   document.getElementById("dock").innerHTML=mk(NAV);
-  document.getElementById("side").innerHTML=mk(SIDE.concat(store.get("owner",false)?[["#/admin","Usuários (admin)","gear"]]:[]),1);
-  if(typeof newsShow==="function")setTimeout(()=>newsShow(),400);
+  document.getElementById("side").innerHTML=mk([["#/","Início","home"],["#/menu","Menu completo","grid"]],1)+MENU_G.map(g=>'<div class="side-h">'+g[0]+'</div>'+mk(g[1].map(x=>[x[0],x[1],x[2]]),1)).join("")+(store.get("owner",false)?mk([["#/admin","Usuários (admin)","gear"]],1):"");
+  setTimeout(()=>{if(!perfAsk()&&typeof newsShow==="function")newsShow()},400);
   if(!route._keep)window.scrollTo(0,0);route._keep=false;
   if(page==="calc")calcRun();
 }
@@ -493,21 +501,9 @@ function vHome(){
   const rec=S.recent.map(id=>DM[id]).filter(Boolean).slice(0,6);
   return '<section class="hero"><img src="'+LOGO+'" alt="" /><div style="flex:1;min-width:0;width:100%"><h1>Clínica Vet Pro</h1><p>Bulário, doses por espécie, calculadoras, toxicologia e casos clínicos — funciona offline.</p>'+
   '<div class="search">'+ic("search")+'<input class="inp" placeholder="Buscar: meloxicam, Cerenia, lírio, piometra..." onfocus="openSearch(this.value);this.blur()" readonly /></div></div></section>'+
-  '<div class="stats"><div class="stat"><b>'+DRUGS.length+'</b><span>fármacos (monografias únicas)</span></div><div class="stat"><b>'+nDose+'</b><span>doses por espécie</span></div><div class="stat"><b>'+(TOX.length+INTER.length)+'</b><span>toxinas e interações</span></div><div class="stat"><b>'+CASES.length+'</b><span>casos clínicos</span></div></div>'+
-  accBanner()+agHomeCard()+'<div class="sec-title"><h2>Ferramentas</h2></div><div class="tiles">'+tile("#/pacientes","paw","c6","Pacientes","Prontuário · peso · vacinas · fotos")+tile("#/agenda","clock","c2","Agenda","Retornos · vacinas · lembretes")+tile("#/materiais","syringe","c2","Materiais","Instrumental e insumos com fotos")+
-  tile("#/apostila","bookopen","c8","Apostila","Farmacologia · 174 páginas")+  tile("#/plantao","bolt","c3","Modo Plantão","Doses de emergência · RCP")+tile("#/protocolos","heart","c3","Protocolos","DVG · obstrução · convulsão")+
-  tile("#/procedimentos","syringe","c5","Procedimentos","Passo a passo p/ estagiários")+tile("#/internacao","clock","c2","Internação","Medicações · SBAR")+
-  tile("#/calc/dose","calc","c1","Calculadora de doses","mg, mL e comprimidos")+tile("#/calc/rcp","heart","c3","RCP & emergência","Doses por peso")+
-  tile("#/calc/fluido","drop","c6","Fluidoterapia","Déficit, manutenção, gotas")+tile("#/calc/cri","clock","c5","Infusão contínua","mcg/kg/min → mL/h")+
-  tile("#/tox","alert","c3","Toxicologia","Antídotos e condutas")+tile("#/casos","book","c4","Casos clínicos","Modo estudo")+
-  tile("#/receita","file","c2","Receituário","Gera receita pronta")+tile("#/legislacao","scale","c8","Legislação","MAPA · ANVISA · CFMV")+
-  tile("#/diag","search","c5","Diagnósticos","Queixas · IRIS · ACVIM")+tile("#/derm","paw","c7","Dermatologia","Atlas e diferencial")+
-  tile("#/escalas","gauge","c6","Escalas","Dor · ECC · coma")+tile("#/odontovet","tooth","c4","Odontograma","Triadan · AVDC")+
-  tile("#/radio","xray","c8","Radiologia","Atlas · VHS · leitura")+tile("#/lab","flask","c1","Laboratório","Hemograma · bioquímica · gaso")+tile("#/emergencia","cross","c3","Emergência","Triagem · choque · FAST")+
-  tile("#/anestesia","syringe","c5","Anestesia","ASA · jejum · checklist")+tile("#/vacinas","drop","c6","Vacinação","Protocolos e calendário")+
-  tile("#/repro","venus","c7","Reprodução","Parto · progesterona")+tile("#/producao","barn","c8","Produção animal","Lote · ECC · carência")+
-  tile("#/docs","clip","c2","Documentos","Termos · atestados · ficha")+tile("#/quiz","quiz","c4","Quiz","Concurso · farmacologia")+tile("#/fisio","gauge","c6","Valores fisiológicos","FC · FR · T por espécie")+'</div>'+
-  '<div class="sec-title"><h2>Bulário por espécie</h2></div><div class="sp-grid">'+SP.map(s=>'<a class="sp-btn" href="#/bulario" onclick="setMedSp(\''+s.id+'\')"><em>'+s.e+'</em>'+s.n.split("/")[0]+'</a>').join("")+'</div>'+
+  accBanner()+agHomeCard()+homePins()+
+  '<div class="stats" style="margin-top:16px"><div class="stat"><b>'+DRUGS.length+'</b><span>fármacos (monografias únicas)</span></div><div class="stat"><b>'+nDose+'</b><span>doses por espécie</span></div><div class="stat"><b>'+(TOX.length+INTER.length)+'</b><span>toxinas e interações</span></div><div class="stat"><b>'+CASES.length+'</b><span>casos clínicos</span></div></div>'+
+  '<div class="sec-title"><h2>Bulário por espécie</h2></div><div class="sp-grid">'+spOrd().slice(0,perfSp().length===10?10:perfSp().length).map(s=>'<a class="sp-btn" href="#/bulario" onclick="setMedSp(\''+s.id+'\')"><em>'+s.e+'</em>'+s.n.split("/")[0]+'</a>').join("")+'</div>'+
   (fav.length?'<div class="sec-title"><h2>Favoritos</h2><a class="btn sm ghost" href="#/favoritos">Ver todos</a></div><div class="list">'+fav.map(drugItem).join("")+'</div>':"")+
   (rec.length?'<div class="sec-title"><h2>Vistos recentemente</h2></div><div class="list">'+rec.map(drugItem).join("")+'</div>':"")+
   '<div class="sec-title"><h2>Caso do dia</h2><a class="btn sm ghost" href="#/casos">Todos</a></div><a class="item" href="#/casos/'+cd.id+'"><div class="xs muted" style="font-weight:800">'+esc(cd.sp)+' · '+esc(cd.spec)+'</div><div class="t" style="margin-top:4px">'+esc(cd.title)+'</div><div class="sm muted" style="margin-top:6px">'+esc(cd.ctx.slice(0,170))+'…</div></a>'+
@@ -528,7 +524,7 @@ function filteredDrugs(){
 }
 const CLS_E={anest:"💤",analg:"🩹",aine:"🔥",cort:"🧴",atb:"🦠",afung:"🍄",avir:"🧬",apar:"🪱",cardio:"❤️",resp:"🫁",renal:"💧",gi:"🍽️",endo:"⚖️",neuro:"🧠",emerg:"🚨",derm:"🐾",oft:"👁️",repro:"🍼",onco:"🎗️",vit:"🍎"};
 function bulTabs(on){const nf=typeof FARM!=="undefined"?FARM.length:0;
-  return '<div class="seg"><a class="'+(on==="vet"?"on":"")+'" href="#/bulario"><b>🐾 Veterinário</b><span>'+DRUGS.length+' com dose</span></a>'+(nf?'<a class="'+(on==="farm"?"on":"")+'" href="#/farmacia"><b>💊 Farmácia humana</b><span>'+nf.toLocaleString("pt-BR")+' substâncias</span></a>':"")+'</div>'}
+  return '<div class="seg"><a class="'+(on==="vet"?"on":"")+'" href="#/bulario"><b>🐾 Veterinário</b><span>'+DRUGS.length+' com dose</span></a>'+(nf?'<a class="'+(on==="farm"?"on":"")+'" href="#/farmacia"><b>💊 Farmácia humana</b><span>'+farmGroups().length.toLocaleString("pt-BR")+' substâncias</span></a>':"")+'</div>'}
 const MED_F={ctl:[["ctl","Controlados"],["A1","A1 Amarela"],["B1","B1 Azul"],["C1","C1"],["ATB","Antimicrobianos"]],dtag:[["vet","🐾 Só veterinários"],["farm","💊 Também em farmácia"],["man","🧪 Manipulação"],["ev","⚠ Evidência limitada"]]};
 function medFilterN(){return (S.cls?1:0)+(S.ctl?1:0)+(S.dtag?1:0)}
 function vMeds(){
@@ -537,7 +533,7 @@ function vMeds(){
   const lab=(arr,k)=>(arr.find(x=>x[0]===k)||[,k])[1];
   return '<div class="stack"><h1 style="margin:0">Bulário</h1>'+bulTabs("vet")+
   '<div class="search">'+ic("search")+'<input class="inp" id="medQ" value="'+esc(S.q)+'" placeholder="Buscar nome, marca ou indicação" oninput="S.q=this.value;medList()" /></div>'+
-  '<div class="sec-l">Espécie</div><div class="chips">'+'<button class="chip '+(!S.sp?"on":"")+'" onclick="S.sp=\'\';store.set(\'medSp\',\'\');rerender()">Todas</button>'+SP.map(s=>'<button class="chip '+(S.sp===s.id?"on":"")+'" onclick="S.sp=\''+s.id+'\';store.set(\'medSp\',S.sp);rerender()">'+s.e+" "+s.n+'</button>').join("")+'</div>'+
+  '<div class="sec-l">Espécie</div><div class="chips">'+'<button class="chip '+(!S.sp?"on":"")+'" onclick="S.sp=\'\';store.set(\'medSp\',\'\');rerender()">Todas</button>'+(S.spAll||perfSp().length===10||(S.sp&&!perfSp().includes(S.sp))?spOrd():SP.filter(s=>perfSp().includes(s.id))).map(s=>'<button class="chip '+(S.sp===s.id?"on":"")+'" onclick="S.sp=\''+s.id+'\';store.set(\'medSp\',S.sp);rerender()">'+s.e+" "+s.n+'</button>').join("")+(perfSp().length<10&&!S.spAll&&!(S.sp&&!perfSp().includes(S.sp))?'<button class="chip" onclick="S.spAll=1;rerender()">Outras +</button>':"")+'</div>'+
   '<div class="row wrapf" style="gap:8px"><button class="btn sm" onclick="S.medF=!S.medF;rerender()">'+ic("gear",16)+' Filtros'+(nf?' ('+nf+')':'')+'</button>'+
    (S.cls?pill(CLS_E[S.cls]+" "+CLS[S.cls].n,"S.cls=\'\'"):"")+(S.ctl?pill(lab(MED_F.ctl,S.ctl),"S.ctl=\'\'"):"")+(S.dtag?pill(lab(MED_F.dtag,S.dtag),"S.dtag=\'\'"):"")+
    (nf?'<button class="chip" onclick="S.cls=S.ctl=S.dtag=\'\';rerender()">Limpar</button>':"")+'</div>'+
@@ -559,9 +555,11 @@ function medList(){
   if(browse){const cc={};DRUGS.filter(d=>!S.sp||d.d[S.sp]||d.x[S.sp]).forEach(d=>cc[d.c]=(cc[d.c]||0)+1);
     el.innerHTML='<div class="sec-l">Navegar por classe</div><div class="tiles ctiles">'+Object.keys(CLS).filter(k=>cc[k]).map(k=>'<button class="tile" onclick="S.cls=\''+k+'\';rerender();scrollTo(0,0)"><div class="ic '+CLS[k].c+'">'+CLS_E[k]+'</div><div><b>'+CLS[k].n+'</b><span>'+cc[k]+' fármacos</span></div></button>').join("")+'</div>'+
     '<div class="sec-l" style="margin-top:18px">Todos de A a Z</div>'+azList(filteredDrugs());return}
-  const r=filteredDrugs();
-  el.innerHTML='<div class="sm muted" style="margin:2px 0 8px">'+r.length+' resultado(s)'+(S.cls?' em '+CLS[S.cls].n:'')+'</div>'+(r.length?azList(r):'<div class="empty">Nenhum fármaco encontrado.<br/>Tente outro termo ou limpe os filtros.</div>');
+  const r=filteredDrugs();const fr=farmSearch(S.q,12,true);
+  el.innerHTML='<div class="sm muted" style="margin:2px 0 8px">'+r.length+' com dose veterinária'+(S.cls?' em '+CLS[S.cls].n:'')+(fr.length?' · '+fr.length+(fr.length===12?'+':'')+' na farmácia humana':'')+'</div>'+(r.length?azList(r):(fr.length?"":'<div class="empty">Nenhum fármaco encontrado.<br/>Tente outro termo ou limpe os filtros.</div>'))+
+  (fr.length?'<div class="sec-l" style="margin-top:16px">💊 Farmácia humana — sem dose veterinária</div><div class="list">'+fr.map(g=>farmGItem(g)).join("")+'</div><a class="btn block" style="margin-top:8px" href="#/farmacia" onclick="S.fq=S.q">Ver todos na farmácia humana</a>':"");
 }
+function farmSearch(v,n,noMono){if(typeof FARM==="undefined"||!FARM.length)return[];const q=norm(v||"").trim().split(/\s+/).filter(Boolean);if(!q.length)return[];const q0=q.join(" "),sc=g=>{const k=norm(g.k);return k===q0?0:k.startsWith(q0)?1:k.includes(q0)?2:3};return farmGroups().filter(g=>(!noMono||!g.mono)&&q.every(w=>g._s.includes(w))).sort((a,b)=>sc(a)-sc(b)).slice(0,n)}
 function azList(r){let L="",h="";for(const d of r){const c=norm(d.n.charAt(0)).toUpperCase();if(c!==h){h=c;L+='<div class="az">'+esc(c)+'</div>'}L+=drugItem(d)}return '<div class="list">'+L+'</div>'}
 function vDrug(id){
   const d=DM[id];if(!d)return'<div class="empty">Fármaco não encontrado.</div>';
@@ -599,12 +597,13 @@ function renderSearch(v){
   const dr=DRUGS.filter(m).slice(0,25),tx=TOX.filter(m).slice(0,10),cs=CASES.filter(m).slice(0,10),qx=(typeof QXS!=='undefined'?QXS:[]).filter(m).slice(0,6),dm=(typeof DERMS!=='undefined'?DERMS:[]).filter(m).slice(0,8);
   const go="onclick=\"closeSearch()\"";
   el.innerHTML=(dr.length?'<div class="xs muted" style="font-weight:800;margin:6px 2px">MEDICAMENTOS ('+dr.length+')</div><div class="list">'+dr.map(d=>'<a class="item" '+go+' href="#/bulario/'+d.id+'"><div class="t">'+esc(d.n)+'</div><div class="s">'+esc(d.b)+'</div></a>').join("")+'</div>':"")+
+  (function(){const fr=farmSearch(v,8,true);return fr.length?'<div class="xs muted" style="font-weight:800;margin:14px 2px 6px">FARMÁCIA HUMANA — SEM DOSE VET</div><div class="list">'+fr.map(g=>farmGItem(g,"closeSearch()")).join("")+'</div>':""})()+
   (tx.length?'<div class="xs muted" style="font-weight:800;margin:14px 2px 6px">TOXICOLOGIA ('+tx.length+')</div><div class="list">'+tx.map(t=>'<a class="item" '+go+' href="#/tox/'+t.id+'"><div class="row"><span class="sev '+t.sev+'"></span><div class="t">'+esc(t.n)+'</div></div><div class="s">'+esc(t.t+" · "+t.sp)+'</div></a>').join("")+'</div>':"")+
   (function(){const pr=(typeof RX!=='undefined'?RX.map(x=>({h:'#/radio/atlas/'+x.id,n:x.n,s:'Radiologia — '+x.r,_s:norm(x.n+' '+x.a.join(' ')+' '+x.d)})):[]).concat(typeof PROT!=='undefined'?PROT.map(x=>({h:'#/protocolos/'+x.id,n:x.n,s:'Protocolo de emergência',_s:norm(x.n+' '+x.s+' '+x.p.join(' '))})):[]).concat(typeof PROC!=='undefined'?PROC.map(x=>({h:'#/procedimentos/'+x.id,n:x.n,s:'Procedimento',_s:norm(x.n+' '+x.ind)})):[]).filter(m).slice(0,6);return pr.length?'<div class="xs muted" style="font-weight:800;margin:14px 2px 6px">PROTOCOLOS E PROCEDIMENTOS</div><div class="list">'+pr.map(x=>'<a class="item" '+go+' href="'+x.h+'"><div class="t">'+esc(x.n)+'</div><div class="s">'+x.s+'</div></a>').join("")+'</div>':''})()+
   (qx.length?'<div class="xs muted" style="font-weight:800;margin:14px 2px 6px">DIAGNÓSTICO POR QUEIXA</div><div class="list">'+qx.map(q=>'<a class="item" '+go+' href="#/diag/'+q.id+'"><div class="t">'+esc(q.n)+'</div></a>').join("")+'</div>':"")+
   (dm.length?'<div class="xs muted" style="font-weight:800;margin:14px 2px 6px">DERMATOLOGIA</div><div class="list">'+dm.map(d=>'<a class="item" '+go+' href="#/derm/d/'+d.id+'"><div class="t">'+esc(d.n)+'</div></a>').join("")+'</div>':"")+
   (cs.length?'<div class="xs muted" style="font-weight:800;margin:14px 2px 6px">CASOS CLÍNICOS ('+cs.length+')</div><div class="list">'+cs.map(c=>'<a class="item" '+go+' href="#/casos/'+c.id+'"><div class="t">'+esc(c.title)+'</div><div class="s">'+esc(c.sp+" · "+c.spec)+'</div></a>').join("")+'</div>':"")+
-  (!dr.length&&!tx.length&&!cs.length&&!qx.length&&!dm.length?'<div class="empty">Nada encontrado para “'+esc(v)+'”.</div>':"");
+  (!dr.length&&!tx.length&&!cs.length&&!qx.length&&!dm.length&&!farmSearch(v,1,true).length?'<div class="empty">Nada encontrado para “'+esc(v)+'”.</div>':"");
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSearch();if((e.ctrlKey||e.metaKey)&&e.key==="k"){e.preventDefault();openSearch()}});
 
@@ -612,10 +611,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSearch();if((e.
 const TOOLS=[["dose","Doses","calc"],["inter","Interações","alert"],["anestv","Anestésico local","drop"],["corticv","Corticoides","flask"],["cri","Infusão contínua","clock"],["fluido","Fluidoterapia","drop"],["rcp","RCP/Emergência","heart"],["transf","Transfusão","blood"],["energia","Energia/Dieta","flame"],["kcl","Potássio (KCl)","bolt"],["bic","Bicarbonato","flask"],["bsa","Superfície m²","ruler"],["conv","Diluições","swap"]];
 function vCalc(tool,arg){
   if(tool==="dose"&&arg&&DM[arg])S.calcDrug=arg;
-  return '<div class="stack"><h1>Calculadoras</h1><div class="tools">'+TOOLS.map(([k,l,i])=>'<a class="tool '+(k===tool?"on":"")+'" href="#/calc/'+k+'">'+ic(i,18)+l+'</a>').join("")+'</div>'+
+  return '<div class="stack"><div class="row between" style="gap:8px"><a class="btn sm" href="#/calc">'+ic("back",16)+' Todas as calculadoras</a></div>'+
   '<div class="card" id="calcBox">'+(CALC[tool]||CALC.dose)()+'</div></div>'+disclaimer();
 }
-function spSelect(id,val,onch){return '<select class="inp" id="'+id+'" onchange="'+onch+'">'+SP.map(s=>'<option value="'+s.id+'" '+(s.id===val?"selected":"")+'>'+s.e+" "+s.n+'</option>').join("")+'</select>'}
+function spSelect(id,val,onch){const m=perfSp(),o=s=>'<option value="'+s.id+'" '+(s.id===val?"selected":"")+'>'+s.e+" "+s.n+'</option>',A=SP.filter(s=>m.includes(s.id)),B=SP.filter(s=>!m.includes(s.id));return '<select class="inp" id="'+id+'" onchange="'+onch+'">'+A.map(o).join("")+(B.length?'<optgroup label="Outras espécies">'+B.map(o).join("")+'</optgroup>':"")+'</select>'}
 function f(id,label,val,extra){return '<div class="field"><label for="'+id+'">'+label+'</label><input class="inp" type="number" inputmode="decimal" step="any" id="'+id+'" value="'+val+'" oninput="calcRun()" '+(extra||"")+' /></div>'}
 function gv(id){const e=document.getElementById(id);return e?num(e.value):0}
 function bsa(sp,w){return SPM[sp].k*Math.pow(w,2/3)/100}
@@ -874,7 +873,7 @@ function vReg(){return '<div class="stack"><h1>Legislação & receituário</h1>'
 function vSettings(){const D=S.doc;const t=store.get("theme","auto");
   const inp=(k,l,ph)=>'<div class="field"><label>'+l+'</label><input class="inp" value="'+esc(D[k]||"")+'" placeholder="'+(ph||"")+'" oninput="S.doc.'+k+'=this.value;store.set(\'doc\',S.doc)" /></div>';
   return '<div class="stack"><h1>Ajustes</h1><div class="card"><h3>Dados do prescritor</h3><p class="sm muted" style="margin:4px 0 10px">Ficam salvos somente neste aparelho e aparecem no receituário.</p><div class="grid g2m">'+inp("nome","Nome completo")+inp("crmv","CRMV (nº/UF)","12345/SP")+inp("clinica","Clínica/Hospital")+inp("tel","Telefone")+'</div><div style="margin-top:12px">'+inp("end","Endereço")+'</div></div>'+
-  vTimbre()+(AUTH_ON?vConta():"")+vBackup()+vInstalar()+
+  vPerfCard()+vTimbre()+(AUTH_ON?vConta():"")+vBackup()+vInstalar()+
   '<div class="card"><h3>Aparência</h3><div class="row wrapf" style="margin-top:10px">'+[["auto","Automático"],["light","Claro"],["dark","Escuro"]].map(([k,l])=>'<button class="btn '+(t===k?"on":"")+'" onclick="store.set(\'theme\',\''+k+'\');applyTheme();rerender()">'+l+'</button>').join("")+'</div></div>'+
   '<div class="card"><h3>Conteúdo do app</h3><p class="sm muted" style="margin:4px 0 10px">Versão do banco de dados: '+dataVer()+' · '+DRUGS.length+' fármacos. O app baixa atualizações de conteúdo automaticamente quando há internet (sem precisar instalar novo APK).</p><button class="btn" onclick="checkDataUpdate(true)">'+ic("search",18)+' Verificar atualização agora</button></div>'+
   '<div class="card"><h3>Dados locais</h3><p class="sm muted" style="margin:4px 0 10px">'+S.favs.size+' favoritos · '+S.done.size+' casos estudados · '+S.rx.items.length+' itens na receita</p><button class="btn" onclick="if(confirm(\'Apagar favoritos, histórico e receita deste aparelho?\')){[\'favs\',\'recent\',\'doneCases\',\'rx\',\'calcW\'].forEach(k=>{try{localStorage.removeItem(\'lmv_\'+k)}catch(e){}});location.reload()}">'+ic("trash",18)+' Apagar dados locais</button></div>'+
