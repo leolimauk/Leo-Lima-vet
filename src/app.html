@@ -150,6 +150,22 @@ textarea.inp{min-height:84px;resize:vertical}
 .sp-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:11.5px;font-weight:700;text-align:center}
 .sp-btn em{font-style:normal;font-size:24px;line-height:1.1}
 /* ---------- Lists ---------- */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:4px}
+.seg a{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 6px;border-radius:12px;text-decoration:none;color:var(--muted);text-align:center}
+.seg a b{font-size:14px}.seg a span{font-size:11.5px}
+.seg a.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(15,23,42,.12)}
+.sec-l{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 2px}
+.wrapc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.fpanel{display:flex;flex-direction:column;gap:4px}
+.item.ditem{display:flex;gap:12px;align-items:flex-start}
+.ditem>.ic{flex:none;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.dmain{flex:1;min-width:0}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px}
+.dmeta .spi{margin-left:auto}
+.az{position:sticky;top:0;z-index:2;background:var(--bg);font-weight:900;color:var(--muted);font-size:13px;padding:6px 4px 2px}
+.ctiles .tile{flex-direction:row;align-items:center;min-height:0;padding:11px 12px;gap:10px;text-align:left;cursor:pointer;font:inherit}
+.ctiles .tile .ic{flex:none;font-size:18px}.ctiles .tile b{display:block;font-size:13.5px;line-height:1.2}
 .list{display:flex;flex-direction:column;gap:8px}
 .item{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);cursor:pointer}
 .item:active{background:var(--surface-2)}
@@ -435,7 +451,7 @@ function route(){
     case "admin":html=vAdmin();sub="Usuários";break;
     case "materiais":html=vMat(arg);isSub=!!arg;sub="Materiais";break;
     case "agenda":html=vAgenda(arg);sub="Agenda";break;
-    case "farmacia":html=(arg?vFarm(arg):'<div class="chips" style="margin-bottom:10px"><a class="chip" href="#/bulario" style="text-decoration:none">🐾 Veterinário — '+DRUGS.length+' com doses</a><a class="chip on" href="#/farmacia" style="text-decoration:none">💊 Farmácia humana — '+FARM.length.toLocaleString("pt-BR")+'</a></div>'+vFarm(""));isSub=!!arg;sub="Farmácia humana";break;
+    case "farmacia":html=vFarm(arg||"");isSub=!!arg;sub="Farmácia humana";break;
     case "exoticos":html=vExo();sub="Exóticos";break;
     default:html=vHome();
   }
@@ -510,27 +526,49 @@ function filteredDrugs(){
   const q=norm(S.q).trim().split(/\s+/).filter(Boolean);
   return DRUGS.filter(d=>(!S.cls||d.c===S.cls)&&(!S.sp||d.d[S.sp]||d.x[S.sp])&&(!S.ctl||(S.ctl==="ctl"?["A1","B1","C1","CTL"].includes(d.ctl):d.ctl===S.ctl))&&(!S.dtag||(S.dtag==="man"?isManip(d):S.dtag==="ev"?d.ev:S.dtag==="vet"?!inFarm(d):inFarm(d)))&&q.every(w=>d._s.includes(w)));
 }
+const CLS_E={anest:"💤",analg:"🩹",aine:"🔥",cort:"🧴",atb:"🦠",afung:"🍄",avir:"🧬",apar:"🪱",cardio:"❤️",resp:"🫁",renal:"💧",gi:"🍽️",endo:"⚖️",neuro:"🧠",emerg:"🚨",derm:"🐾",oft:"👁️",repro:"🍼",onco:"🎗️",vit:"🍎"};
+function bulTabs(on){const nf=typeof FARM!=="undefined"?FARM.length:0;
+  return '<div class="seg"><a class="'+(on==="vet"?"on":"")+'" href="#/bulario"><b>🐾 Veterinário</b><span>'+DRUGS.length+' com dose</span></a>'+(nf?'<a class="'+(on==="farm"?"on":"")+'" href="#/farmacia"><b>💊 Farmácia humana</b><span>'+nf.toLocaleString("pt-BR")+' substâncias</span></a>':"")+'</div>'}
+const MED_F={ctl:[["ctl","Controlados"],["A1","A1 Amarela"],["B1","B1 Azul"],["C1","C1"],["ATB","Antimicrobianos"]],dtag:[["vet","🐾 Só veterinários"],["farm","💊 Também em farmácia"],["man","🧪 Manipulação"],["ev","⚠ Evidência limitada"]]};
+function medFilterN(){return (S.cls?1:0)+(S.ctl?1:0)+(S.dtag?1:0)}
 function vMeds(){
-  const clsCount={};DRUGS.forEach(d=>clsCount[d.c]=(clsCount[d.c]||0)+1);
-  return '<div class="stack"><div class="row between"><h1>Bulário</h1><span class="muted sm" id="medCount"></span></div>'+(typeof FARM!=="undefined"&&FARM.length?'<div class="chips"><a class="chip on" href="#/bulario" style="text-decoration:none">🐾 Veterinário — '+DRUGS.length+' com doses</a><a class="chip" href="#/farmacia" style="text-decoration:none">💊 Farmácia humana — '+FARM.length.toLocaleString("pt-BR")+'</a></div>':"")+
-  '<div class="search">'+ic("search")+'<input class="inp" id="medQ" value="'+esc(S.q)+'" placeholder="Nome, marca comercial ou indicação" oninput="S.q=this.value;medList()" /></div>'+
-  '<div class="chips">'+'<button class="chip '+(!S.sp?"on":"")+'" onclick="S.sp=\'\';store.set(\'medSp\',\'\');rerender()">Todas espécies</button>'+SP.map(s=>'<button class="chip '+(S.sp===s.id?"on":"")+'" onclick="S.sp=\''+s.id+'\';store.set(\'medSp\',S.sp);rerender()">'+s.e+" "+s.n+'</button>').join("")+'</div>'+
-  '<div class="chips"><button class="chip '+(!S.cls?"on":"")+'" onclick="S.cls=\'\';rerender()">Todas as classes</button>'+Object.keys(CLS).filter(k=>clsCount[k]).map(k=>'<button class="chip '+(S.cls===k?"on":"")+'" onclick="S.cls=\''+k+'\';rerender()">'+CLS[k].n+' <span class="muted">'+clsCount[k]+'</span></button>').join("")+'</div>'+
-  '<div class="chips">'+[["","Todos"],["ctl","Controlados"],["A1","A1 Amarela"],["B1","B1 Azul"],["C1","C1"],["ATB","Antimicrobianos"]].map(([k,l])=>'<button class="chip '+(S.ctl===k?"on":"")+'" onclick="S.ctl=\''+k+'\';rerender()">'+l+'</button>').join("")+'</div>'+
-  '<div class="chips">'+[["","Todas as origens"],["vet","🐾 Só veterinários"],["farm","💊 Também em farmácia"],["man","🧪 Manipulação"],["ev","⚠ Evidência limitada"]].map(([k,l])=>'<button class="chip '+((S.dtag||"")===k?"on":"")+'" onclick="S.dtag=\''+k+'\';rerender()">'+l+'</button>').join("")+'</div>'+
-  '<div class="list" id="medList"></div></div>'+disclaimer()+(AFTER.push(medList),"");
+  const clsCount={};DRUGS.forEach(d=>clsCount[d.c]=(clsCount[d.c]||0)+1);const nf=medFilterN();
+  const pill=(l,js)=>'<button class="chip on" onclick="'+js+';rerender()">'+l+' ✕</button>';
+  const lab=(arr,k)=>(arr.find(x=>x[0]===k)||[,k])[1];
+  return '<div class="stack"><h1 style="margin:0">Bulário</h1>'+bulTabs("vet")+
+  '<div class="search">'+ic("search")+'<input class="inp" id="medQ" value="'+esc(S.q)+'" placeholder="Buscar nome, marca ou indicação" oninput="S.q=this.value;medList()" /></div>'+
+  '<div class="sec-l">Espécie</div><div class="chips">'+'<button class="chip '+(!S.sp?"on":"")+'" onclick="S.sp=\'\';store.set(\'medSp\',\'\');rerender()">Todas</button>'+SP.map(s=>'<button class="chip '+(S.sp===s.id?"on":"")+'" onclick="S.sp=\''+s.id+'\';store.set(\'medSp\',S.sp);rerender()">'+s.e+" "+s.n+'</button>').join("")+'</div>'+
+  '<div class="row wrapf" style="gap:8px"><button class="btn sm" onclick="S.medF=!S.medF;rerender()">'+ic("gear",16)+' Filtros'+(nf?' ('+nf+')':'')+'</button>'+
+   (S.cls?pill(CLS_E[S.cls]+" "+CLS[S.cls].n,"S.cls=\'\'"):"")+(S.ctl?pill(lab(MED_F.ctl,S.ctl),"S.ctl=\'\'"):"")+(S.dtag?pill(lab(MED_F.dtag,S.dtag),"S.dtag=\'\'"):"")+
+   (nf?'<button class="chip" onclick="S.cls=S.ctl=S.dtag=\'\';rerender()">Limpar</button>':"")+'</div>'+
+  (S.medF?'<div class="card fpanel"><div class="sec-l">Receita / controle</div><div class="wrapc">'+MED_F.ctl.map(([k,l])=>'<button class="chip '+(S.ctl===k?"on":"")+'" onclick="S.ctl=S.ctl===\''+k+'\'?\'\':\''+k+'\';rerender()">'+l+'</button>').join("")+'</div>'+
+   '<div class="sec-l">Origem e evidência</div><div class="wrapc">'+MED_F.dtag.map(([k,l])=>'<button class="chip '+(S.dtag===k?"on":"")+'" onclick="S.dtag=S.dtag===\''+k+'\'?\'\':\''+k+'\';rerender()">'+l+'</button>').join("")+'</div>'+
+   '<div class="sec-l">Classe</div><div class="wrapc">'+Object.keys(CLS).filter(k=>clsCount[k]).map(k=>'<button class="chip '+(S.cls===k?"on":"")+'" onclick="S.cls=S.cls===\''+k+'\'?\'\':\''+k+'\';rerender()">'+CLS_E[k]+" "+CLS[k].n+' <span class="muted">'+clsCount[k]+'</span></button>').join("")+'</div>'+
+   '<button class="btn pri block" style="margin-top:12px" onclick="S.medF=false;rerender()">Ver resultados</button></div>':"")+
+  '<div id="medList"></div></div>'+disclaimer()+(AFTER.push(medList),"");
+}
+function drugItem(d){
+  const spTxt=S.sp&&d.d[S.sp]?'<div class="sm" style="margin-top:6px"><b>'+SPM[S.sp].e+" "+esc(doseText(d,S.sp))+'</b> <span class="muted">· '+esc(d.d[S.sp][2]||"")+" · "+esc(d.d[S.sp][3]||"")+'</span></div>':(S.sp&&d.x[S.sp]?'<div class="sm" style="margin-top:6px;color:var(--bad)"><b>⛔ '+SPM[S.sp].n+":</b> "+esc(d.x[S.sp])+'</div>':"");
+  const k=CLS[d.c]||{c:"c8",n:""};
+  return '<a class="item ditem" href="#/bulario/'+d.id+'"><div class="ic '+k.c+'">'+(CLS_E[d.c]||"💊")+'</div><div class="dmain"><div class="row between" style="gap:6px"><div class="t">'+esc(d.n)+'</div>'+(S.favs.has(d.id)?'<span style="color:var(--copper)">'+ic("starf",16)+'</span>':"")+'</div><div class="s one">'+esc(d.b)+'</div>'+spTxt+
+  '<div class="dmeta"><span class="muted">'+esc(k.n)+'</span>'+ctlTag(d.ctl)+(d.ev?'<span class="tag t-warn">⚠</span>':"")+(isManip(d)?'<span class="tag t-info">🧪</span>':"")+'<span class="spi">'+spIcons(d)+'</span></div></div></a>';
 }
 function medList(){
-  const el=document.getElementById("medList");if(!el)return;const r=filteredDrugs();
-  document.getElementById("medCount").textContent=r.length+" de "+DRUGS.length;
-  el.innerHTML=r.length?r.map(drugItem).join(""):'<div class="empty">Nenhum fármaco encontrado.<br/>Tente outro termo ou limpe os filtros.</div>';
+  const el=document.getElementById("medList");if(!el)return;
+  const browse=!norm(S.q).trim()&&!medFilterN();
+  if(browse){const cc={};DRUGS.filter(d=>!S.sp||d.d[S.sp]||d.x[S.sp]).forEach(d=>cc[d.c]=(cc[d.c]||0)+1);
+    el.innerHTML='<div class="sec-l">Navegar por classe</div><div class="tiles ctiles">'+Object.keys(CLS).filter(k=>cc[k]).map(k=>'<button class="tile" onclick="S.cls=\''+k+'\';rerender();scrollTo(0,0)"><div class="ic '+CLS[k].c+'">'+CLS_E[k]+'</div><div><b>'+CLS[k].n+'</b><span>'+cc[k]+' fármacos</span></div></button>').join("")+'</div>'+
+    '<div class="sec-l" style="margin-top:18px">Todos de A a Z</div>'+azList(filteredDrugs());return}
+  const r=filteredDrugs();
+  el.innerHTML='<div class="sm muted" style="margin:2px 0 8px">'+r.length+' resultado(s)'+(S.cls?' em '+CLS[S.cls].n:'')+'</div>'+(r.length?azList(r):'<div class="empty">Nenhum fármaco encontrado.<br/>Tente outro termo ou limpe os filtros.</div>');
 }
+function azList(r){let L="",h="";for(const d of r){const c=norm(d.n.charAt(0)).toUpperCase();if(c!==h){h=c;L+='<div class="az">'+esc(c)+'</div>'}L+=drugItem(d)}return '<div class="list">'+L+'</div>'}
 function vDrug(id){
   const d=DM[id];if(!d)return'<div class="empty">Fármaco não encontrado.</div>';
   pushRecent(id);
   const rows=SP.filter(s=>d.d[s.id]).map(s=>{const e=d.d[s.id];
     return '<div class="dose-row"><div class="e">'+s.e+'</div><div><div class="row between wrapf" style="gap:6px"><div><div class="xs muted" style="font-weight:800">'+s.n.toUpperCase()+'</div><div class="d">'+esc(doseText(d,s.id))+'</div></div>'+
-    (e[0]!=null?'<a class="btn sm" href="#/calc/dose/'+d.id+'" onclick="S.calcSp=\''+s.id+'\';store.set(\'calcSp\',S.calcSp)">'+ic("calc",16)+' Calcular</a>':"")+'</div>'+
+    ('<a class="btn sm" href="#/calc/dose/'+d.id+'" onclick="S.calcSp=\''+s.id+'\';store.set(\'calcSp\',S.calcSp)">'+ic("calc",16)+(e[0]!=null?' Calcular':' Ver dose')+'</a>')+'</div>'+
     '<div class="m">'+esc([e[2],e[3]].filter(Boolean).join(" · "))+'</div><div style="margin-top:5px">'+labInfo(d,s.id).tag+'</div>'+(e[4]&&e[0]!=null?'<div class="o">'+esc(e[4])+'</div>':"")+'</div></div>'}).join("");
   const xs=Object.keys(d.x).filter(k=>SPM[k]);
   return '<div class="stack"><div class="card"><div class="dhead"><div style="min-width:0"><h1>'+esc(d.n)+'</h1><div class="muted sm" style="margin-top:4px">'+esc(d.b)+'</div></div>'+
@@ -592,16 +630,16 @@ inter(){calcRun=()=>{};const sel=(S.interSel||[]).filter(id=>DM[id]);S.interSel=
   '<div class="row wrapf" style="gap:6px;margin-top:10px">'+sel.map(id=>'<button class="chip on" onclick="S.interSel=S.interSel.filter(x=>x!==\''+id+'\');rerender()">'+esc(DM[id].n)+' ✕</button>').join("")+(sel.length?'<button class="chip" onclick="S.interSel=[];rerender()">Limpar</button>':"")+(S.rx.items.length?'<button class="chip" onclick="interFromRx()">+ Itens da receita</button>':"")+'</div>'+
   (sel.length<2?'<div class="empty">Adicione pelo menos 2 fármacos.</div>':pairs.length?'<div class="note bad" style="margin-top:12px"><b>'+pairs.length+' interação(ões) encontrada(s)</b> — '+pairs.filter(p=>p.r.sev==="Grave").length+' grave(s).</div><div class="stack" style="margin-top:10px">'+pairs.map(interCard).join("")+'</div>':'<div class="note ok" style="margin-top:12px">Nenhuma interação cadastrada entre esses fármacos. Isso não exclui interações não descritas — mantenha o julgamento clínico.</div>')},
 dose(){
-  const sp=S.calcSp;const list=DRUGS.filter(d=>d.d[sp]&&d.d[sp][0]!=null);
-  if(!S.calcDrug||!DM[S.calcDrug]||!DM[S.calcDrug].d[sp]||DM[S.calcDrug].d[sp][0]==null)S.calcDrug=(list.find(d=>d.id===S.calcDrug)||list[0]||{}).id||"";
+  const sp=S.calcSp;const listC=DRUGS.filter(d=>d.d[sp]&&d.d[sp][0]!=null),listF=DRUGS.filter(d=>d.d[sp]&&d.d[sp][0]==null),list=listC.concat(listF);
+  if(!S.calcDrug||!DM[S.calcDrug]||!DM[S.calcDrug].d[sp])S.calcDrug=(listC[0]||list[0]||{}).id||"";
   const d=DM[S.calcDrug];const u=d?UNIT[d.u||"mg"]:UNIT.mg;const e=d?d.d[sp]:null;
-  calcRun=calcDose;
+  calcRun=calcDose;if(d&&e&&e[0]==null)calcRun=()=>{};
   return '<h2>Calculadora de doses</h2><p class="muted sm" style="margin:4px 0 12px">Escolha espécie, peso e fármaco. Ajuste a dose dentro da faixa e a concentração do produto que você tem em mãos.</p>'+
   '<div class="grid g2m"><div class="field"><label>Espécie</label>'+spSelect("cSp",sp,"S.calcSp=this.value;store.set('calcSp',S.calcSp);rerender()")+'</div>'+
   '<div class="field"><label for="cW">Peso (kg)</label><div class="wstep"><button class="btn" onclick="stepW(-1)">−</button><input class="inp" type="number" inputmode="decimal" step="any" id="cW" value="'+weightFor(sp)+'" oninput="S.calcW[S.calcSp]=num(this.value);store.set(\'calcW\',S.calcW);calcRun()" /><button class="btn" onclick="stepW(1)">+</button></div></div></div>'+
-  '<div class="field" style="margin-top:12px"><label>Fármaco ('+list.length+' com dose para '+SPM[sp].n+')</label><div class="search">'+ic("search")+'<input class="inp" id="cFind" placeholder="Filtrar lista..." oninput="filterDoseSel(this.value)" /></div>'+
-  '<select class="inp" id="cDrug" style="margin-top:8px" onchange="S.calcDrug=this.value;rerender()">'+list.map(x=>'<option value="'+x.id+'" '+(x.id===S.calcDrug?"selected":"")+'>'+esc(x.n)+'</option>').join("")+'</select></div>'+
-  (d?'<div class="note info" style="margin-top:12px"><b>'+esc(d.n)+'</b> — '+SPM[sp].e+" "+esc(doseText(d,sp))+(e[2]?" · "+esc(e[2]):"")+(e[3]?" · "+esc(e[3]):"")+(e[4]?'<br/>'+esc(e[4]):"")+'</div>'+
+  '<div class="field" style="margin-top:12px"><label>Fármaco ('+list.length+' para '+SPM[sp].n+': '+listC.length+' pelo peso + '+listF.length+' dose fixa/tópico)</label><div class="search">'+ic("search")+'<input class="inp" id="cFind" placeholder="Filtrar lista..." oninput="filterDoseSel(this.value)" /></div>'+
+  '<select class="inp" id="cDrug" style="margin-top:8px" onchange="S.calcDrug=this.value;rerender()">'+doseOpts(listC,listF)+'</select></div>'+
+  (d&&e[0]==null?fixedDoseCard(d,sp):d?'<div class="note info" style="margin-top:12px"><b>'+esc(d.n)+'</b> — '+SPM[sp].e+" "+esc(doseText(d,sp))+(e[2]?" · "+esc(e[2]):"")+(e[3]?" · "+esc(e[3]):"")+(e[4]?'<br/>'+esc(e[4]):"")+'</div>'+
   '<div class="grid g2m" style="margin-top:12px"><div class="field"><label for="cDose">Dose escolhida ('+u.k+')</label><input class="inp" type="number" inputmode="decimal" step="any" id="cDose" value="'+(e[5]!=null?e[5]:e[0])+'" oninput="syncRange(this.value)" />'+
   (e[0]!==e[1]?'<input type="range" id="cRange" min="'+e[0]+'" max="'+e[1]+'" step="'+((e[1]-e[0])/100)+'" value="'+(e[5]!=null?e[5]:e[0])+'" oninput="document.getElementById(\'cDose\').value=+(+this.value).toPrecision(3);calcRun()" /><div class="row wrapf" style="gap:6px;margin-top:4px">'+[["mín.",e[0]]].concat(e[5]!=null&&e[5]!==e[0]&&e[5]!==e[1]?[["usual",e[5]]]:[]).concat([["máx.",e[1]]]).map(([l,v])=>'<button class="chip" onclick="setDose('+v+')">'+l+' '+fmt(v)+'</button>').join("")+'</div><div class="xs muted" style="margin-top:4px">'+(e[5]!=null?'Inicia na dose inicial usual.':'Inicia na dose mínima (conservadora).')+'</div>':"")+'</div>'+
   (u.c?f("cConc","Concentração ("+u.c+")",d.conc||"",'placeholder="ex.: '+(d.conc||10)+'"')+f("cGt","Gotas por mL (conta-gotas)",d.gt||20):"")+
@@ -655,8 +693,14 @@ function interFromRx(){const ids=S.rx.items.map(i=>(DRUGS.find(d=>d.n===i.n)||{}
 function stepW(dir){const i=document.getElementById("cW");let w=num(i.value);const st=w>=100?10:w>=20?1:w>=5?0.5:0.1;w=Math.max(0.01,+(w+dir*st).toFixed(2));i.value=w;S.calcW[S.calcSp]=w;store.set("calcW",S.calcW);calcRun()}
 function setDose(v){document.getElementById('cDose').value=v;syncRange(v)}
 function syncRange(v){const r=document.getElementById("cRange");if(r)r.value=v;calcRun()}
-function filterDoseSel(v){const q=norm(v);const s=document.getElementById("cDrug");const sp=S.calcSp;const list=DRUGS.filter(d=>d.d[sp]&&d.d[sp][0]!=null&&(!q||d._s.includes(q)));
-  s.innerHTML=list.map(x=>'<option value="'+x.id+'" '+(x.id===S.calcDrug?"selected":"")+'>'+esc(x.n)+'</option>').join("");if(list.length&&!list.find(x=>x.id===S.calcDrug)){S.calcDrug=list[0].id;rerender();document.getElementById("cFind").value=v;document.getElementById("cFind").focus()}}
+function doseOpts(c,f){const o=x=>'<option value="'+x.id+'" '+(x.id===S.calcDrug?"selected":"")+'>'+esc(x.n)+'</option>';return (c.length?'<optgroup label="Cálculo pelo peso">'+c.map(o).join("")+'</optgroup>':"")+(f.length?'<optgroup label="Dose fixa, tópico ou por produto">'+f.map(o).join("")+'</optgroup>':"")}
+function fixedDoseCard(d,sp){const e=d.d[sp];lastCalc=null;
+  return '<div class="note warn" style="margin-top:12px"><b>Sem cálculo por peso.</b> Este fármaco tem dose fixa por animal, é de uso tópico/local ou segue a bula do produto — siga a orientação abaixo.</div>'+
+  '<div class="card kv" style="margin-top:12px"><h3 style="margin:0 0 8px">'+SPM[sp].e+' '+esc(d.n)+'</h3>'+kv("Dose / uso",e[4]||"Ver observações na monografia")+(e[2]?kv("Via",e[2]):"")+(e[3]?kv("Frequência",e[3]):"")+(d.p?kv("Apresentação",d.p):"")+'</div>'+
+  (Object.keys(d.x).length?'<div class="note bad" style="margin-top:10px">⛔ '+Object.keys(d.x).filter(k=>SPM[k]).map(k=>"<b>"+SPM[k].n+":</b> "+esc(d.x[k])).join(" · ")+'</div>':"")+
+  '<div class="actions" style="margin-top:12px"><a class="btn sm" href="#/bulario/'+d.id+'">'+ic("pill",16)+' Monografia</a><button class="btn sm" onclick="addRxDrug(\''+d.id+'\','+esc(JSON.stringify([e[4],e[2],e[3]].filter(Boolean).join(" · ")+". Por ___ dias.")).replace(/'/g,"&#39;")+')">'+ic("plus",16)+' Receita</button></div>'}
+function filterDoseSel(v){const q=norm(v);const s=document.getElementById("cDrug");const sp=S.calcSp;const ok=d=>!q||d._s.includes(q);const lc=DRUGS.filter(d=>d.d[sp]&&d.d[sp][0]!=null&&ok(d)),lf=DRUGS.filter(d=>d.d[sp]&&d.d[sp][0]==null&&ok(d)),list=lc.concat(lf);
+  s.innerHTML=doseOpts(lc,lf);if(list.length&&!list.find(x=>x.id===S.calcDrug)){S.calcDrug=list[0].id;rerender();document.getElementById("cFind").value=v;document.getElementById("cFind").focus()}}
 function frac(n){const q=Math.round(n*4)/4;const w=Math.floor(q),r=q-w;const m={0:"",0.25:"¼",0.5:"½",0.75:"¾"}[r];return (w?w+(m?" "+m:""):(m||"0"))}
 let lastCalc=null;
 function calcDose(){
