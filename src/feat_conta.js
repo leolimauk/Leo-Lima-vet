@@ -5,8 +5,8 @@ function supHtml(exp){const nat=!!window.Capacitor;return nat?'<div style="margi
 // Contas criadas no Firebase ANTES desta data continuam liberadas sem cadastro em "usuarios" (assinantes antigos).
 const ACC_CUTOFF=Date.parse("2026-11-26T12:00:00Z");
 const FS_BASE="https://firestore.googleapis.com/v1/projects/";
-const NEWS_V="2026-11f";
-const NEWS=[["💊","Farmácia humana: 1.896 fármacos","Todos os princípios ativos da farmácia humana (lista CMED/Anvisa) que o veterinário pode prescrever — com tipo de receita, marcas e dose veterinária quando houver estudos."],["🐾","+48 monografias com dose","Bulário veterinário ampliado para 465 fármacos com doses por espécie."],["🎨","Papel timbrado","Envie o logo da clínica e escolha a cor: receitas, prontuários, laudos e documentos saem com layout elegante."],["📅","Agenda","Retornos, vacinas e cirurgias, com lembrete pelo WhatsApp e no Google Agenda."],
+const NEWS_V="2026-11g";
+const NEWS=[["💊","Farmácia humana: 1.896 fármacos","Todos os princípios ativos da farmácia humana (lista CMED/Anvisa) que o veterinário pode prescrever — com tipo de receita, marcas e dose veterinária quando houver estudos."],["🐾","Bulário com 505 fármacos","+40 monografias com dose (cefalosporinas, oncológicos, bifosfonatos, filgrastim e mais), formulações de manipulação (metimazol e mirtazapina transdérmicos) e produtos veterinários."],["🧪","Filtros de manipulação","Encontre fármacos manipuláveis, os exclusivos veterinários, os que também estão na farmácia e os de evidência limitada (⚠)."],["🎨","Papel timbrado","Envie o logo da clínica e escolha a cor: receitas, prontuários, laudos e documentos saem com layout elegante."],["📅","Agenda","Retornos, vacinas e cirurgias, com lembrete pelo WhatsApp e no Google Agenda."],
  ["🐾","Ficha do paciente","Exame físico detalhado, mapa corporal, odontograma (Triadan) e receitas salvas."],
  ["💾","Backup","Guarde pacientes, fotos e receitas no Drive e restaure em outro celular."],
  ["🧮","Novas calculadoras","Ajuste de dose renal/hepático e doses de quimioterápicos por m²."],

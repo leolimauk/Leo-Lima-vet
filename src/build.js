@@ -3,7 +3,7 @@ const fs = require("fs"), path = require("path");
 const dir = __dirname;
 const rd = f => fs.readFileSync(path.join(dir, f), "utf8");
 global.D = [];
-for (const f of ["d1.js", "d2.js", "d3.js", "d4.js", "d5.js", "d6.js", "d7.js"]) eval(rd(f));
+for (const f of ["d1.js", "d2.js", "d3.js", "d4.js", "d5.js", "d6.js", "d7.js", "d8.js"]) eval(rd(f));
 const dupN=D.map(d=>d.n).filter((x,i,a)=>a.indexOf(x)!==i);if(dupN.length)throw new Error("Fármacos duplicados: "+dupN);
 const TOX = eval(rd("tox.js") + ";TOX");
 const CASES_NEW = eval(rd("cases_new.js") + ";CASES_NEW");

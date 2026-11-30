@@ -466,7 +466,7 @@ function doseText(d,sp){const e=d.d[sp];if(!e)return"";const u=UNIT[d.u||""];
 function drugItem(d){
   const spTxt=S.sp&&d.d[S.sp]?'<div class="sm" style="margin-top:6px"><b>'+SPM[S.sp].e+" "+esc(doseText(d,S.sp))+'</b> <span class="muted">· '+esc(d.d[S.sp][2]||"")+" · "+esc(d.d[S.sp][3]||"")+'</span></div>':(S.sp&&d.x[S.sp]?'<div class="sm" style="margin-top:6px;color:var(--bad)"><b>⛔ '+SPM[S.sp].n+":</b> "+esc(d.x[S.sp])+'</div>':"");
   return '<a class="item" href="#/bulario/'+d.id+'"><div class="row between"><div class="t">'+esc(d.n)+'</div>'+(S.favs.has(d.id)?'<span style="color:var(--copper)">'+ic("starf",18)+'</span>':"")+'</div><div class="s">'+esc(d.b)+'</div>'+spTxt+
-  '<div class="tags">'+clsTag(d.c)+ctlTag(d.ctl)+'<span class="spi" title="Espécies com dose">'+spIcons(d)+'</span></div></a>';
+  '<div class="tags">'+clsTag(d.c)+ctlTag(d.ctl)+extraTags(d)+'<span class="spi" title="Espécies com dose">'+spIcons(d)+'</span></div></a>';
 }
 
 /* ================= Home ================= */
@@ -502,9 +502,13 @@ function disclaimer(){return '<p class="disc">Ferramenta de apoio à decisão cl
 function setMedSp(s){S.sp=s;store.set("medSp",s)}
 
 /* ================= Bulário ================= */
+const MANIP_RE=/manipulad|transd[eé]rmic|^(cisaprida|metimazol|budesonida|clorambucil|gabapentina|trazodona|fluoxetina|mirtazapina|enalapril|benazepril|amlodipina|atenolol|levotiroxina|prednisolona|metronidazol|doxiciclina|famotidina|omeprazol|ondansetrona|pimobendan|tramadol|dipirona|meloxicam|ivermectina|ursodiol|[aá]cido ursodesoxic|sucralfato|lactulose|maropitant|ciclosporina|tacrolimo|azatioprina|furosemida|espironolactona|clopidogrel|sildenafil|cloridrato de|silimarina|s-adenosil|probi|vitamina|cobalamina|metoclopramida|domperidona|buprenorfina|clomipramina|amitriptilina|fenobarbital|brometo de pot|levetiracetam|zonisamida|toceranib|lomustina|ciclofosfamida|mitotano|trilostano|fludrocortisona|desmopressina|insulina glargina|cetoconazol|itraconazol|fluconazol|terbinafina|praziquantel|fembendazol|ponazuril|toltrazuril|marbofloxacino|enrofloxacino|pradofloxacino|clindamicina|amoxicilina)/i;
+function isManip(d){return MANIP_RE.test(d.n)}
+let _farmV=null;function inFarm(d){if(!_farmV){_farmV=new Set();if(typeof FARM!=="undefined")FARM.forEach(e=>{if(e[7])_farmV.add(e[7])})}return _farmV.has(d.n)}
+function extraTags(d){return (d.ev?'<span class="tag t-warn">⚠ Evidência limitada</span>':"")+(isManip(d)?'<span class="tag t-info">🧪 Manipulável</span>':"")}
 function filteredDrugs(){
   const q=norm(S.q).trim().split(/\s+/).filter(Boolean);
-  return DRUGS.filter(d=>(!S.cls||d.c===S.cls)&&(!S.sp||d.d[S.sp]||d.x[S.sp])&&(!S.ctl||(S.ctl==="ctl"?["A1","B1","C1","CTL"].includes(d.ctl):d.ctl===S.ctl))&&q.every(w=>d._s.includes(w)));
+  return DRUGS.filter(d=>(!S.cls||d.c===S.cls)&&(!S.sp||d.d[S.sp]||d.x[S.sp])&&(!S.ctl||(S.ctl==="ctl"?["A1","B1","C1","CTL"].includes(d.ctl):d.ctl===S.ctl))&&(!S.dtag||(S.dtag==="man"?isManip(d):S.dtag==="ev"?d.ev:S.dtag==="vet"?!inFarm(d):inFarm(d)))&&q.every(w=>d._s.includes(w)));
 }
 function vMeds(){
   const clsCount={};DRUGS.forEach(d=>clsCount[d.c]=(clsCount[d.c]||0)+1);
@@ -513,6 +517,7 @@ function vMeds(){
   '<div class="chips">'+'<button class="chip '+(!S.sp?"on":"")+'" onclick="S.sp=\'\';store.set(\'medSp\',\'\');rerender()">Todas espécies</button>'+SP.map(s=>'<button class="chip '+(S.sp===s.id?"on":"")+'" onclick="S.sp=\''+s.id+'\';store.set(\'medSp\',S.sp);rerender()">'+s.e+" "+s.n+'</button>').join("")+'</div>'+
   '<div class="chips"><button class="chip '+(!S.cls?"on":"")+'" onclick="S.cls=\'\';rerender()">Todas as classes</button>'+Object.keys(CLS).filter(k=>clsCount[k]).map(k=>'<button class="chip '+(S.cls===k?"on":"")+'" onclick="S.cls=\''+k+'\';rerender()">'+CLS[k].n+' <span class="muted">'+clsCount[k]+'</span></button>').join("")+'</div>'+
   '<div class="chips">'+[["","Todos"],["ctl","Controlados"],["A1","A1 Amarela"],["B1","B1 Azul"],["C1","C1"],["ATB","Antimicrobianos"]].map(([k,l])=>'<button class="chip '+(S.ctl===k?"on":"")+'" onclick="S.ctl=\''+k+'\';rerender()">'+l+'</button>').join("")+'</div>'+
+  '<div class="chips">'+[["","Todas as origens"],["vet","🐾 Só veterinários"],["farm","💊 Também em farmácia"],["man","🧪 Manipulação"],["ev","⚠ Evidência limitada"]].map(([k,l])=>'<button class="chip '+((S.dtag||"")===k?"on":"")+'" onclick="S.dtag=\''+k+'\';rerender()">'+l+'</button>').join("")+'</div>'+
   '<div class="list" id="medList"></div></div>'+disclaimer()+(AFTER.push(medList),"");
 }
 function medList(){
@@ -530,7 +535,7 @@ function vDrug(id){
   const xs=Object.keys(d.x).filter(k=>SPM[k]);
   return '<div class="stack"><div class="card"><div class="dhead"><div style="min-width:0"><h1>'+esc(d.n)+'</h1><div class="muted sm" style="margin-top:4px">'+esc(d.b)+'</div></div>'+
   '<button class="tbtn" style="background:var(--surface-2);color:'+(S.favs.has(d.id)?"var(--copper)":"var(--muted)")+';border-color:var(--line)" onclick="toggleFav(\''+d.id+'\')" aria-label="Favoritar">'+ic(S.favs.has(d.id)?"starf":"star")+'</button></div>'+
-  '<div class="row wrapf" style="margin-top:10px;gap:6px">'+clsTag(d.c)+ctlTag(d.ctl)+'</div>'+
+  '<div class="row wrapf" style="margin-top:10px;gap:6px">'+clsTag(d.c)+ctlTag(d.ctl)+extraTags(d)+'</div>'+(d.ev?'<div class="note warn" style="margin-top:10px"><b>⚠ Evidência limitada.</b> Dose baseada em relatos, estudos pequenos ou extrapolação — use com cautela, avalie risco-benefício e registre o consentimento do tutor.</div>':"")+(isManip(d)?'<div class="note" style="margin-top:10px">🧪 <b>Manipulável:</b> pode ser formulado em farmácia de manipulação veterinária (dose exata, suspensão palatável, petisco ou gel transdérmico). Indique na receita a forma e a concentração desejadas.</div>':"")+
   (d.ctl?'<div class="note '+(d.ctl==="ATB"?"ok":"warn")+'" style="margin-top:12px">'+esc(CTL[d.ctl].l)+'</div>':"")+
   '<div class="actions" style="margin-top:12px"><button class="btn sm" onclick="addRxDrug(\''+d.id+'\')">'+ic("plus",16)+' Receita</button><button class="btn sm" onclick="copyDrug(\''+d.id+'\')">'+ic("copy",16)+' Copiar</button></div></div>'+
   (xs.length?'<div class="note bad"><b>⛔ Contraindicado / evitar:</b><br/>'+xs.map(k=>SPM[k].e+" <b>"+SPM[k].n+":</b> "+esc(d.x[k])).join("<br/>")+'</div>':"")+
