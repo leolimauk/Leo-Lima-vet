@@ -700,6 +700,9 @@ function fixedDoseCard(d,sp){const e=d.d[sp];lastCalc=null;
   '<div class="actions" style="margin-top:12px"><a class="btn sm" href="#/bulario/'+d.id+'">'+ic("pill",16)+' Monografia</a><button class="btn sm" onclick="addRxDrug(\''+d.id+'\','+esc(JSON.stringify([e[4],e[2],e[3]].filter(Boolean).join(" · ")+". Por ___ dias.")).replace(/'/g,"&#39;")+')">'+ic("plus",16)+' Receita</button></div>'}
 function filterDoseSel(v){const q=norm(v);const s=document.getElementById("cDrug");const sp=S.calcSp;const ok=d=>!q||d._s.includes(q);const lc=DRUGS.filter(d=>d.d[sp]&&d.d[sp][0]!=null&&ok(d)),lf=DRUGS.filter(d=>d.d[sp]&&d.d[sp][0]==null&&ok(d)),list=lc.concat(lf);
   s.innerHTML=doseOpts(lc,lf);if(list.length&&!list.find(x=>x.id===S.calcDrug)){S.calcDrug=list[0].id;rerender();document.getElementById("cFind").value=v;document.getElementById("cFind").focus()}}
+function tabFit(n,tab,un){un=un||"mg";const q=Math.round(n*4)/4,err=n>0?(q-n)/n:0;
+  if(q>0&&Math.abs(err)<=0.15)return{ok:1,q,txt:frac(n)+" comprimido"+(q>1?"s":"")+" ("+fmt(+(q*tab).toPrecision(3))+" "+un+")",err};
+  const near=q>0?q:0.25;return{ok:0,q:0,txt:"não dá para fracionar com precisão — o pedaço mais próximo ("+frac(near)+" = "+fmt(+(near*tab).toPrecision(3))+" "+un+") daria "+(near>n?"+":"")+Math.round((near-n)/n*100)+"% da dose. Peça "+fmt(+(n*tab).toPrecision(3))+" "+un+" por dose em farmácia de manipulação.",err}}
 function frac(n){const q=Math.round(n*4)/4;const w=Math.floor(q),r=q-w;const m={0:"",0.25:"¼",0.5:"½",0.75:"¾"}[r];return (w?w+(m?" "+m:""):(m||"0"))}
 let lastCalc=null;
 function calcDose(){
@@ -719,10 +722,10 @@ function calcDose(){
     html='<div class="lbl">Dose total por administração</div><div class="big">'+fmt(total)+" "+u.t+'</div>'+
     (d.u==="m2"?'<div class="sm muted">Superfície corporal: '+fmt(base,3)+' m²</div>':"")+
     '<div class="res-grid" style="margin-top:10px">'+(u.c?'<div class="res"><b>'+(isFinite(vol)?fmt(vol)+" mL":"—")+'</b><span>volume ('+(conc?fmt(conc)+" "+u.c:"informe a concentração")+')</span></div>':'')+
-    (isFinite(gts)?'<div class="res"><b>≈ '+(gts<1?fmt(gts,1):Math.round(gts))+' gota'+(gts>=1.5?'s':'')+'</b><span>líquido oral/gotas ('+fmt(gtm)+' gotas/mL)'+(gts<1?' — volume pequeno: prefira seringa':'')+'</span></div>':"")+(isFinite(tabs)?'<div class="res"><b>'+fmt(tabs,2)+' comp.</b><span>≈ '+frac(tabs)+' de '+fmt(tab)+" "+u.t+'</span></div>':"")+
+    (isFinite(gts)?'<div class="res"><b>≈ '+(gts<1?fmt(gts,1):Math.round(gts))+' gota'+(gts>=1.5?'s':'')+'</b><span>líquido oral/gotas ('+fmt(gtm)+' gotas/mL)'+(gts<1?' — volume pequeno: prefira seringa':'')+'</span></div>':"")+(isFinite(tabs)?'<div class="res"><b>'+fmt(tabs,2)+' comp.</b><span>'+(tabFit(tabs,tab,u.t).ok?'≈ '+tabFit(tabs,tab,u.t).txt+' de '+fmt(tab)+" "+u.t:'⚠ '+tabFit(tabs,tab,u.t).txt)+'</span></div>':"")+
     '<div class="res"><b>'+esc(e[2]||"—")+'</b><span>via</span></div><div class="res"><b style="font-size:15px">'+esc(e[3]||"—")+'</b><span>frequência</span></div></div>';
     const via=(e[2]||"").split(/[\/ ]/)[0];
-    lastCalc={d,txt:(isFinite(vol)?"Administrar "+fmt(vol)+" mL"+(/VO|oral/i.test(e[2]||"")&&gts>=1?" (≈ "+Math.round(gts)+" gotas)":"")+" ("+fmt(total)+" "+u.t+")":isFinite(tabs)?"Administrar "+frac(tabs)+" comprimido(s) de "+fmt(tab)+" "+u.t+" ("+fmt(total)+" "+u.t+")":"Administrar "+fmt(total)+" "+u.t)+(via?" por via "+via:"")+", "+(e[3]||"")+".",pres:(isFinite(vol)&&conc?fmt(conc)+" "+u.c:isFinite(tabs)?fmt(tab)+" "+u.t:"")};
+    lastCalc={d,txt:(isFinite(vol)?"Administrar "+fmt(vol)+" mL"+(/VO|oral/i.test(e[2]||"")&&gts>=1?" (≈ "+Math.round(gts)+" gotas)":"")+" ("+fmt(total)+" "+u.t+")":isFinite(tabs)?(tabFit(tabs,tab,u.t).ok?"Administrar "+frac(tabs)+" comprimido(s) de "+fmt(tab)+" "+u.t+" ("+fmt(total)+" "+u.t+")":"Administrar "+fmt(total)+" "+u.t+" (formulação manipulada)"):"Administrar "+fmt(total)+" "+u.t)+(via?" por via "+via:"")+", "+(e[3]||"")+".",pres:(isFinite(vol)&&conc?fmt(conc)+" "+u.c:isFinite(tabs)?fmt(tab)+" "+u.t:"")};
   }
   out.innerHTML=html+'<div style="margin-top:10px">'+labInfo(d,sp).tag+'</div>'+warn+(e[4]?'<div class="sm" style="margin-top:10px"><b>Obs.:</b> '+esc(e[4])+'</div>':"");
 }

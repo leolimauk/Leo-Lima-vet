@@ -118,7 +118,7 @@ function calcAlo(){const o=document.getElementById("aOut");if(!o)return;
  const bsaA=bsa(sp,W),dB=dose*bsaA/ALO_HB,dA=dose*Math.pow(W/ALO_HW,0.75),dL=dose*W/ALO_HW;
  const lo=Math.min(dB,dA),hi=Math.max(dB,dA);const r3=x=>+x.toPrecision(3);
  const vol=C?'<div class="sm" style="margin-top:4px">≈ <b>'+fmt(r3(lo/C))+'–'+fmt(r3(hi/C))+' mL</b> da solução de '+fmt(C)+' mg/mL'+(apr&&apr.via==="inj"?" ("+(apr.rota||"via da bula")+")":"")+'</div>':"";
- const tab=T?'<div class="sm" style="margin-top:4px">≈ <b>'+(frac(lo/T)===frac(hi/T)?frac(lo/T):frac(lo/T)+' a '+frac(hi/T))+' comprimido(s)</b> de '+fmt(T)+' mg'+(lo/T<0.25?' — fração muito pequena: considere manipulação':"")+'</div>':"";
+ const tf=T?tabFit(lo/T,T):null;const tab=T?(tf.ok?'<div class="sm" style="margin-top:4px">≈ <b>'+tf.txt+'</b> do comprimido de '+fmt(T)+' mg'+(Math.abs(tf.err)>0.05?' ('+(tf.err>0?"+":"")+Math.round(tf.err*100)+'% da dose calculada)':"")+'</div>':'<div class="note warn" style="margin-top:8px">💊 Comprimido de '+fmt(T)+' mg: '+esc(tf.txt)+'</div>'):"";
  const via=apr&&apr.via==="inj"?" "+(apr.rota||"injetável"):apr&&(apr.via==="ors"||apr.via==="orl")?" VO":"";
  aloLast={lo:r3(lo),hi:r3(hi),Ih,nome:g?g.n:farmTit(nome),sp,via};
  const comb=/;/.test(nome)?'<div class="note warn" style="margin-bottom:8px">Associação de princípios ativos: informe a dose do componente principal e verifique a segurança de <b>cada</b> componente para a espécie.</div>':"";
