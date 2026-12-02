@@ -53,7 +53,7 @@ function farmApr(t){t=String(t||"").trim().toUpperCase();const f=" "+t.replace(/
 function aprTxt(r){return APR_L[r.via]+(r.rota?" ("+r.rota+")":"")+(r.mgml?" · "+fmt(+r.mgml.toPrecision(4))+" mg/mL":r.mg?(r.via==="inj"?" · frasco/ampola com "+fmt(r.mg)+" mg":" · "+fmt(r.mg)+(r.via==="orl"?" mg por dose/envelope":" mg por unidade")):"")}
 /* ---------- Categorias em que a conversão por peso não se aplica ---------- */
 const ALO_CAT=[
- [/MABE\b|CEPTE\b|INTERFERONA|IMUNOGLOBULINA|SORO ANTI|EPOETINA|ERITROPOIETINA|FOLITROPINA|CORIOGONADOTROPINA|CORIFOLITROPINA|TIROTROPINA|SOMATROPINA|SOMATROGONA|GLUTIDA\b|TIRZEPATIDA|PEGFILGRASTIM|NONACOG|OCTOCOG|EPTACOG|FATOR (VII|VIII|IX)|INIBIDOR DE C1|ALFA-?[A-ZÀ-Ú]*ASE\b|TOXINA BOTUL|ROMIPLOSTIM|PEGVISOMANTO|SIRANA\b|SORSENA\b|NERSENA\b|ABEPARVOVEQUE|BASILIXIMAB|PROTE[IÍ]NA C\b|FIBRINOG[EÊ]NIO|INOTERSENA/,"bio","Biológico (proteína ou ácido nucleico humano). É espécie-específico: pode não agir no animal e induz anticorpos contra o fármaco. A conversão por peso não se aplica — use apenas com protocolo veterinário publicado."],
+ [/MABE\b|CEPTE\b|INTERFERONA|IMUNOGLOBULINA|SORO ANTI|EPOETINA|ERITROPOIETINA|FOLITROPINA|CORIOGONADOTROPINA|CORIFOLITROPINA|TIROTROPINA|SOMATROPINA|SOMATROGONA|PEGFILGRASTIM|NONACOG|OCTOCOG|EPTACOG|FATOR (VII|VIII|IX)|INIBIDOR DE C1|ALFA-?[A-ZÀ-Ú]*ASE\b|TOXINA BOTUL|ROMIPLOSTIM|PEGVISOMANTO|SIRANA\b|SORSENA\b|NERSENA\b|ABEPARVOVEQUE|BASILIXIMAB|PROTE[IÍ]NA C\b|FIBRINOG[EÊ]NIO|INOTERSENA/,"bio","Biológico (proteína ou ácido nucleico humano). É espécie-específico: pode não agir no animal e induz anticorpos contra o fármaco. A conversão por peso não se aplica — use apenas com protocolo veterinário publicado."],
  [/VACINA|V[IÍ]RUS|ANT[IÍ]GENO|CEPA |POLISSACAR[IÍ]DEO|TOXOIDE|OLIGOSSACAR|CORYNEBACTERIUM/,"vac","Vacina ou imunobiológico humano: não se aplica a animais."],
  [/^GADO|GADOT[EÉ]R|^IO(EXOL|PAMIDOL|PROMIDA|MEPROL|DIXANOL)|HEXAFLUORETO|R[AÁ]DIO|TECN[EÉ]CIO/,"diag","Contraste ou agente diagnóstico: siga o protocolo do exame de imagem, não a conversão por peso."],
  [/[AÁ]GUA PARA INJ|^SAL$|[OÓ]LEO DE SOJA|[OÓ]LEO DE PEIXE|ALANILGLUTAMINA|LEUCINA|AMINO[AÁ]CIDO|SUCCINILGELATINA|HIDROXIETILAMIDO|EMU LIP/,"sup","Solução de suporte/nutrição parenteral: calcule pela fluidoterapia ou pela necessidade energética do paciente."],
@@ -131,7 +131,7 @@ function aloRx(){if(!aloLast){toast("Calcule a dose primeiro (ou o cálculo não
  if(!S.aloK){toast("Confirme o consentimento do tutor para o uso extra-label.");return}
  const J=(document.getElementById("aJ")||{}).value||"";S.aloJ=J;const a=aloLast;
  const fi=S.aloF!=null&&FARM[S.aloF]?S.aloF:null;const e=fi!=null?FARM[fi]:null;
- const ctl=e?(farmAtb(e)?"ATB":(["P","R"].includes(e[4])?"CTL":"")):"";
+ const ctl=e?(farmGlp(e)?"RET":farmAtb(e)?"ATB":(["P","R"].includes(e[4])?"CTL":"")):"";
  S.rx.items.push({n:a.nome||"Fármaco extra-label",pres:e?(e[6]||"").trim().toLowerCase():"",qty:"",pos:"Uso extra-label. Administrar "+fmt(a.lo)+" mg"+a.via+(a.Ih?" "+hdIvl(a.Ih):" (dose única)")+(a.Ih?", por ___ dias.":".")+(J?" Justificativa: "+J+".":"")+" Tutor ciente e de acordo.",ctl});
  saveRx();toast("Adicionado à receita");location.hash="#/receita"}
 TOOLS.push(["extra","Extra-label","swap"]);

@@ -71,7 +71,9 @@ const svg = n => `<svg class="i" viewBox="0 0 24 24"><path d="${ICONS[n]}"/></sv
 let html = rd("app.html").replace("/*__FEAT__*/", () => rd("feat_vet.js")+"\n"+rd("feat_vet2.js")+"\n"+rd("feat_vet3.js")+"\n"+rd("feat_radio.js")+"\n"+rd("feat_apx.js")+"\n"+rd("feat_conta.js")+"\n"+rd("feat_pac.js")+"\n"+rd("feat_pac2.js")+"\n"+rd("feat_corpo.js")+"\n"+rd("feat_mat.js")+"\n"+rd("feat_extra3.js")+"\n"+rd("feat_timbre.js")+"\n"+rd("feat_farm.js")+"\n"+rd("feat_alo.js")+"\n"+rd("feat_hd.js")+"\n"+rd("feat_nav.js")+"\n"+rd("feat_ux.js"));
 const FBKEY=(()=>{try{return JSON.parse(rd("firebase.json")).apiKey||""}catch(e){return ""}})();
 html=html.replace("__FB_KEY__",FBKEY);
-html=html.replace("/*__FARM__*/[]",()=>rd("farmacia.json").replace(/<\//g,"<\\/"));
+html=html.replace("/*__FARM__*/[]",()=>{const F=JSON.parse(rd("farmacia.json"));let X={add:[],brands:{},tarja:{}};try{X=JSON.parse(rd("farm_extra.json"))}catch(e){}
+ F.forEach(e=>{if(X.brands[e[0]])e[2]=(e[2]?e[2]+", ":"")+X.brands[e[0]];const t=X.tarja[e[0]]||X.tarja[String(e[1]).split(" ")[0]];if(t)e[4]=t});
+ X.add.forEach(a=>{if(!F.some(e=>e[0]===a[0]))F.push(a)});F.sort((a,b)=>a[0].localeCompare(b[0],"pt"));return JSON.stringify(F).replace(/<\//g,"<\\/")});
 const IMGF=path.join(dir,"img_credits.json");html=html.replace("/*__IMGC__*/{}",()=>fs.existsSync(IMGF)?fs.readFileSync(IMGF,"utf8").replace(/<\//g,"<\\/"):"{}");
 const APXF=path.join(dir,"apostila_app.json");html=html.replace("/*__APX__*/null",()=>fs.existsSync(APXF)?fs.readFileSync(APXF,"utf8").replace(/<\//g,"<\\/"):"null");
 const json = JSON.stringify(data).replace(/<\/(script)/gi, "<\\/$1").replace(new RegExp("[\\u2028\\u2029]","g"), " ");

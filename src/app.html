@@ -352,6 +352,7 @@ const CTL = {
   CTL:{s:"Controlado",c:"t-ctl",l:"Substância sujeita a controle especial — confirme a lista vigente da Portaria SVS/MS 344/98 (farmácia humana) ou as normas do MAPA (produto veterinário) antes de prescrever."},
   C5:{s:"C5 · Anabolizante",c:"t-c1",l:"Lista C5 (anabolizantes) — Receita de Controle Especial em 2 vias; validade 30 dias."},
   CANN:{s:"Cannabis · Receita retida",c:"t-b1",l:"Cannabis medicinal: o médico-veterinário pode prescrever produtos registrados/autorizados pela ANVISA (RDC 327/2019) e produtos veterinários regularizados pelo MAPA (decisão ANVISA 30/10/2024; RDC 936/2024 — Lista A3). Receita especial retida na farmácia. Manipulação proibida. Confirme a norma vigente no CRMV/MAPA."},
+  RET:{s:"Receita retida · GLP-1",c:"t-c1",l:"Agonistas de GLP-1 (semaglutida, liraglutida, dulaglutida, tirzepatida e associações): venda com retenção da receita na farmácia, em 2 vias, com validade de 90 dias (norma da Anvisa de 2025). O médico-veterinário pode prescrever para uso animal (extra-label), com identificação do animal e do tutor. Confirme a norma vigente."},
   ATB:{s:"Antimicrobiano",c:"t-atb",l:"Antimicrobiano — quando dispensado em farmácia humana, exige receita em 2 vias com retenção (RDC ANVISA 471/2021, validade 10 dias). Use com base em cultura e antibiograma sempre que possível."}
 };
 const UNIT = {
@@ -833,6 +834,7 @@ function rxType(){const c=S.rx.items.map(i=>i.ctl);
   if(c.includes("B1"))return["bad","Contém substância da lista B1: exige Notificação de Receita B (azul) do talonário próprio — esta folha serve como rascunho/orientação."];
   if(c.includes("CANN"))return["bad","Contém cannabis: produto registrado/autorizado (ANVISA RDC 327/2019 ou MAPA), em receita especial retida na farmácia. Manipulação proibida. Confirme a norma vigente."];
   if(c.includes("C1")||c.includes("CTL")||c.includes("C5"))return["warn","Receita de Controle Especial em 2 vias (1ª via retida na farmácia). Inclua endereço completo do tutor."];
+  if(c.includes("RET"))return["warn","Agonista de GLP-1: receita em 2 vias, retida na farmácia, validade de 90 dias (norma da Anvisa de 2025). Inclua identificação completa do tutor e do animal."];
   if(c.includes("ATB"))return["warn","Antimicrobiano: emita 2 vias quando a dispensação for em farmácia humana (RDC 471/2021 — validade 10 dias)."];
   return["ok","Receita simples."];}
 function vRx(){const R=S.rx,P=R.pat||{},T=R.tut||{},D=S.doc;const [tc,tl]=rxType();
@@ -857,7 +859,7 @@ function rxText(){const R=S.rx,P=R.pat||{},T=R.tut||{},D=S.doc;const L=[];
   L.push("Tutor: "+(T.nome||"")+(T.cpf?" | Doc.: "+T.cpf:"")+(T.end?" | End.: "+T.end:"")+(T.tel?" | Tel.: "+T.tel:""));L.push("");
   R.items.forEach((it,i)=>{L.push((i+1)+". "+it.n+(it.pres?" — "+it.pres:"")+(it.qty?" .......... "+it.qty:""));L.push("   "+(it.pos||""));});
   if(R.obs){L.push("");L.push("Orientações: "+R.obs)}L.push("");L.push((D.end?D.end+" — ":"")+new Date().toLocaleDateString("pt-BR"));return L.join("\n");}
-function rxHtml(){const R=S.rx,P=R.pat||{},T=R.tut||{};const c=R.items.map(i=>i.ctl);const two=c.some(x=>["C1","CTL","ATB","A1","B1","C5","CANN"].includes(x));
+function rxHtml(){const R=S.rx,P=R.pat||{},T=R.tut||{};const c=R.items.map(i=>i.ctl);const two=c.some(x=>["C1","CTL","ATB","A1","B1","C5","CANN","RET"].includes(x));
   const tag=two?(c.includes("ATB")&&!c.some(x=>["C1","CTL","A1","B1"].includes(x))?"Receita de antimicrobiano":"Controle especial"):"Receituário";
   const body=lhSec("Paciente e tutor",lhKV([["Animal",P.nome],["Espécie",P.sp],["Raça",P.raca],["Idade",P.idade],["Sexo",P.sexo],["Peso",P.peso?P.peso+" kg":""],["Tutor(a)",T.nome],["CPF/RG",T.cpf],["Telefone",T.tel]])+(T.end?'<div style="font-size:12px;margin-top:6px"><span style="color:#64748b">Endereço:</span> '+esc(T.end)+'</div>':""))+
    lhSec("Prescrição",R.items.map((it,i)=>'<div class="lh-rx"><div class="n">'+(i+1)+'</div><div class="d"><b>'+esc(it.n)+'</b>'+(it.pres?' — '+esc(it.pres):"")+'<div class="pos">'+esc(it.pos||"")+'</div></div>'+(it.qty?'<div class="q">'+esc(it.qty)+'</div>':"")+'</div>').join("")||'<p style="color:#64748b">—</p>')+
