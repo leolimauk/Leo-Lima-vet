@@ -186,6 +186,13 @@ textarea.inp{min-height:84px;resize:vertical}
 .undo button{background:none;border:0;color:#5eead4;font-weight:800;font-size:14px;padding:8px;cursor:pointer}
 .dtabs{position:sticky;top:calc(62px + var(--safe-t));z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:6px 0;scrollbar-width:none}
 .dtabs::-webkit-scrollbar{display:none}
+.iab{border-radius:16px;padding:10px 13px;font-size:14.5px;line-height:1.5;max-width:94%}
+.iau{align-self:flex-end;background:var(--accent);color:#fff;white-space:pre-wrap}
+.iaa{align-self:flex-start;background:var(--surface);border:1px solid var(--line)}
+.iaref{font-weight:800;font-size:12px;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:0 5px;text-decoration:none}
+.iasrc{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px}.iasrc a{color:var(--accent)}
+.iabar{display:flex;gap:8px;align-items:flex-end;position:sticky;bottom:calc(var(--nav-h) + var(--safe-b) + 6px);background:var(--bg);padding:6px 0}
+.iabar textarea{flex:1;min-height:48px}
 .list{display:flex;flex-direction:column;gap:8px}
 .item{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);cursor:pointer}
 .item:active{background:var(--surface-2)}
@@ -443,6 +450,7 @@ function route(){
     case "bulario":if(arg){html=vDrug(arg);isSub=true;sub="Bulário"}else{html=vMeds();sub="Bulário Veterinário"}break;
     case "calc":html=arg?vCalc(arg,parts[2]):vCalcMenu();isSub=!!arg;sub="Calculadoras Clínicas";break;
     case "menu":html=vMenu();sub="Menu";break;
+    case "ia":html=vIa();sub="Pergunte à IA";break;
     case "atalhos":html=vAtalhos();isSub=true;sub="Meus atalhos";break;
     case "tox":if(arg){html=vToxD(arg);isSub=true;sub="Toxicologia"}else{html=vTox();sub="Toxicologia & Interações"}break;
     case "casos":if(arg){html=vCase(arg);isSub=true;sub="Caso Clínico"}else{html=vCases();sub="Casos Clínicos"}break;

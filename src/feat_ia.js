@@ -1,0 +1,70 @@
+/* ================= Pergunte à IA (Google Gemini — plano gratuito) com respostas baseadas no conteúdo do app ================= */
+const IA_MODEL_DEF="gemini-2.5-flash";
+const IA_LIM_DIA=40;
+const IA_STOP=new Set("a o os as um uma uns umas de do da dos das no na nos nas em para por com sem que qual quais como quando onde porque por que e ou se ser ter tem ha há meu minha seu sua isso esse essa este esta pode posso devo deve fazer usar dar é são está estao estão foi muito mais menos sobre entre ao aos à às pelo pela pelos pelas animal paciente caso dose doses".split(" "));
+function iaKey(){return store.get("iaKey","")}
+function iaModel(){return store.get("iaModel","")||IA_MODEL_DEF}
+const IA_SPW=new Set("cao caes cachorro cachorros gato gatos felino felina canino canina filhote adulto idoso grande pequeno conduta tratamento tratar usar qual indicado indicada recomendado melhor".split(" "));
+const IA_SIN={antiemet:["vomito","nausea","emese"],analges:["dor","analgesia"],antibiot:["infeccao","bacterian"],antimicrob:["infeccao","bacterian"],anticonvuls:["convuls","epilep"],antiepilept:["convuls","epilep"],pulga:["pulga","ectoparasit"],vermif:["helmint","verme"],sedac:["sedacao","sedativ"],antiinflamat:["inflamac"],antifung:["fung","dermatofit"],diuret:["diuret","edema"],antihipertens:["hipertens"]};
+function iaTerms(q){const T=iaTermsB(q);T.slice().forEach(t=>{for(const k in IA_SIN)if(t.startsWith(k))IA_SIN[k].forEach(x=>{if(!T.includes(x))T.push(x)})});return T}
+function iaTermsB(q){return [...new Set(norm(q).replace(/[^a-z0-9à-ú ]/g," ").split(/\s+/).filter(w=>w.length>2&&!IA_STOP.has(w)&&!IA_SPW.has(w)).map(w=>w.length>7?w.slice(0,w.length-2):w))]}
+function iaScore(s,T,W){let n=0;for(const t of T)if(s.includes(t))n+=W[t]||1;return n}
+function iaDrugTxt(d){const sp=spOrd().filter(s=>d.d[s.id]).map(s=>{const e=d.d[s.id];return s.n+": "+doseText(d,s.id)+(e[2]?" "+e[2]:"")+(e[3]?" "+e[3]:"")+(e[4]&&e[0]!=null?" ("+e[4]+")":"")}).join("; ");
+ const x=Object.keys(d.x).filter(k=>SPM[k]).map(k=>SPM[k].n+": "+d.x[k]).join("; ");
+ return ("Fármaco: "+d.n+" ("+d.b+"). Indicações: "+d.i+". Doses: "+sp+(x?". Contraindicado: "+x:"")+". Contraindicações: "+d.ci+". Efeitos adversos: "+d.ae+(d.ctl&&CTL[d.ctl]?". Receita: "+CTL[d.ctl].s:"")).slice(0,1400)}
+function iaContext(q){const T=iaTerms(q);if(!T.length)return{txt:"",refs:[]};const D=[];
+ DRUGS.forEach(d=>D.push(["M",d,norm(d.n+" "+d.b),d._s+" "+norm(d.i+" "+d.ci)]));
+ TOX.forEach(t=>D.push(["T",t,norm(t.n),t._s]));
+ CASES.forEach(c=>D.push(["C",c,norm(c.title),c._s]));
+ if(typeof QXS!=="undefined")QXS.forEach(x=>D.push(["Q",x,norm(x.n),x._s]));
+ if(typeof PROT!=="undefined")PROT.forEach(p=>D.push(["P",p,norm(p.n),norm(p.n+" "+p.s+" "+p.p.join(" "))]));
+ const W={};T.forEach(t=>{const df=D.filter(x=>x[3].includes(t)).length;W[t]=df?Math.log(D.length/df):0});
+ const R=[];D.forEach(([k,o,ti,body])=>{const s=iaScore(body,T,W)+2*iaScore(ti,T,W);if(s>0)R.push([s,k,o])});
+ R.sort((a,b)=>b[0]-a[0]);const mx=R.length?R[0][0]:0;for(let i=R.length-1;i>=0;i--)if(R[i][0]<mx*0.3)R.splice(i,1);
+const top=[],cnt={M:0,T:0,C:0,Q:0,P:0},lim={M:7,T:3,C:2,Q:2,P:2};
+ for(const r of R){if(cnt[r[1]]<lim[r[1]]){cnt[r[1]]++;top.push(r)}if(top.length>=14)break}
+ const refs=[],parts=top.map(([,k,o],i)=>{const tag="F"+(i+1);let t="",h="",n="";
+  if(k==="M"){t=iaDrugTxt(o);h="#/bulario/"+o.id;n="Monografia: "+o.n}
+  else if(k==="T"){t=("Toxicologia: "+o.n+" ("+o.sp+"). Dose tóxica: "+(o.dose||"")+". Mecanismo: "+o.mech+". Sinais: "+o.sx+". Tratamento: "+(o.tx||"")+(o.ant?". Antídoto: "+o.ant:"")).slice(0,1200);h="#/tox/"+o.id;n="Toxicologia: "+o.n}
+  else if(k==="C"){t=("Caso clínico: "+o.title+" ("+o.sp+"). "+o.ctx+" Conduta: "+(o.pts||[]).join(" ")).slice(0,1100);h="#/casos/"+o.id;n="Caso: "+o.title}
+  else if(k==="Q"){t=("Diagnóstico por queixa: "+o.n+". "+o.def+" Diferenciais: "+o.ddx.map(x=>x.join(": ")).join("; ")).replace(/\[\[[^\]]*\]\]/g,"").slice(0,1200);h="#/diag/"+o.id;n="Diagnóstico: "+o.n}
+  else if(k==="P"){t=("Protocolo de emergência: "+o.n+" ("+(o.sp||"")+"). "+o.s+" Passos: "+o.p.join(" ")).replace(/\[\[([\d.,–-]+)\|[^\]]*\]\]/g,"$1 mL/kg").slice(0,1300);h="#/protocolos/"+o.id;n="Protocolo: "+o.n}
+  refs.push({tag,h,n});return "["+tag+"] "+t});
+ return{txt:parts.join("\n\n"),refs}}
+function iaSystem(){const c=typeof curG==="function"?curG():null;
+ return "Você é um assistente de apoio clínico para médicos-veterinários no Brasil, dentro do app Clínica Vet Pro. Responda em português do Brasil, de forma objetiva e organizada (tópicos curtos). "+
+ "Use PRIORITARIAMENTE as FONTES DO APP fornecidas na mensagem; cite-as no texto pelo marcador entre colchetes, ex.: [F1]. Nunca invente doses: se a dose não estiver nas fontes, diga que não está no conteúdo do app e recomende conferir em literatura (Plumb's, BSAVA). "+
+ "Se usar conhecimento geral que não está nas fontes, sinalize com a frase \"(fora do conteúdo do app — confirme na literatura)\". Considere diferenças entre espécies (ex.: toxicidade em gatos). Não substitui avaliação clínica; não dê orientação diretamente a tutores leigos."+
+ (c?" Paciente em atendimento: "+(SPM[c.sp]||{}).n+(c.w?", "+c.w+" kg":"")+(c.nome?" ("+c.nome+")":"")+". Considere-o se a pergunta não indicar outro.":"")}
+function iaUsoHoje(){const d=new Date().toISOString().slice(0,10),u=store.get("iaUso",{});return u.d===d?u.n:0}
+function iaConta(){const d=new Date().toISOString().slice(0,10),u=store.get("iaUso",{});store.set("iaUso",{d,n:(u.d===d?u.n:0)+1})}
+async function iaCall(msgs,ctx){const key=iaKey();let model=iaModel();
+ const body={systemInstruction:{parts:[{text:iaSystem()}]},contents:msgs.map((m,i)=>({role:m.r==="u"?"user":"model",parts:[{text:(i===msgs.length-1&&m.r==="u"&&ctx?"FONTES DO APP:\n"+ctx+"\n\nPERGUNTA: ":"")+m.t}]})),generationConfig:{temperature:0.2,maxOutputTokens:2048}};
+ const go=async mdl=>{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(mdl)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((j.error&&j.error.message)||("HTTP "+r.status));e.status=r.status;throw e}return j};
+ let j;try{j=await go(model)}catch(e){if(e.status!==404)throw e;
+  const L=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":key}}).then(r=>r.json()).catch(()=>({}));
+  const ms=(L.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace(/^models\//,""));
+  model=ms.find(n=>/flash/.test(n)&&!/lite|tts|image|live|exp|preview/.test(n))||ms.find(n=>/flash/.test(n))||ms[0];if(!model)throw e;store.set("iaModel",model);j=await go(model)}
+ const c=(j.candidates||[])[0];const t=c&&c.content&&(c.content.parts||[]).map(p=>p.text||"").join("");
+ if(!t)throw new Error(c&&c.finishReason==="SAFETY"?"A resposta foi bloqueada pelo filtro de segurança do Google. Reformule a pergunta.":"Resposta vazia da IA.");return t}
+function iaMd(t,refs){let h=esc(t);h=h.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/^#{1,4}\s*(.+)$/gm,"<b>$1</b>").replace(/^\s*[-*•]\s+/gm,"• ");
+ h=h.replace(/\[(F\d+(?:\s*[,;]\s*F\d+)*)\]/g,(m,g)=>g.split(/\s*[,;]\s*/).map(f=>{const r=(refs||[]).find(x=>x.tag===f);return r?'<a class="iaref" href="'+r.h+'">'+f+'</a>':f}).join(" "));
+ return h.replace(/\n/g,"<br/>")}
+function vIa(){const C=S.iaChat||(S.iaChat=store.get("iaChat",[]));
+ if(!iaKey())return '<div class="stack"><h1 style="margin:0">Pergunte à IA</h1><div class="card"><h3>Ativar a IA (gratuita)</h3><p class="sm" style="margin:6px 0">A IA usa o <b>Google Gemini no plano gratuito</b>. Para ativar, gere uma chave grátis (não pede cartão):</p><ol class="sm" style="margin:6px 0 10px 18px;padding:0"><li>Abra <a href="javascript:void(0)" onclick="openExt(\'https://aistudio.google.com/app/apikey\')">aistudio.google.com/app/apikey</a> e entre com sua conta Google.</li><li>Toque em <b>Create API key</b> (Criar chave) e copie.</li><li>Cole abaixo e toque em Salvar.</li></ol>'+
+  '<div class="field"><label>Chave da API do Gemini</label><input class="inp" id="iaK" placeholder="AIza..." autocomplete="off" /></div><button class="btn pri block" style="margin-top:10px" onclick="const v=document.getElementById(\'iaK\').value.trim();if(v.length<20){toast(\'Chave inválida\');return}store.set(\'iaKey\',v);rerender()">Salvar e começar</button>'+
+  '<p class="xs muted" style="margin:10px 0 0">A chave fica salva só neste aparelho. No plano gratuito o Google limita o número de perguntas por minuto e por dia e pode usar as perguntas para melhorar os produtos dele — <b>não escreva nomes ou dados de tutores</b>.</p></div></div>';
+ const usados=iaUsoHoje();
+ return '<div class="stack"><div class="row between" style="gap:8px"><h1 style="margin:0">Pergunte à IA</h1>'+(C.length?'<button class="btn sm" onclick="S.iaChat=[];store.set(\'iaChat\',[]);rerender()">Nova conversa</button>':"")+'</div>'+
+ '<div class="note info sm" style="margin:0">Respostas baseadas no conteúdo do app (monografias, toxicologia, protocolos, diagnósticos e casos), com as fontes em links. Apoio clínico — confira sempre. '+usados+'/'+IA_LIM_DIA+' perguntas hoje.</div>'+
+ (C.length?"":'<div class="wrapc">'+["Gato com DRC e vômito: qual antiemético usar?","Cão intoxicado por chocolate: conduta","Dose de meloxicam em gato e cuidados","Diferenciais de poliúria e polidipsia em cão idoso"].map(x=>'<button class="chip" onclick="document.getElementById(\'iaQ\').value=this.textContent;iaSend()">'+x+'</button>').join("")+'</div>')+
+ '<div id="iaLog" class="stack" style="gap:10px">'+C.map(m=>m.r==="u"?'<div class="iab iau">'+esc(m.t)+'</div>':'<div class="iab iaa">'+iaMd(m.t,m.refs)+(m.refs&&m.refs.length?'<div class="iasrc"><b>Fontes do app:</b> '+m.refs.map(r=>'<a href="'+r.h+'">'+r.tag+' · '+esc(r.n)+'</a>').join(" · ")+'</div>':"")+'</div>').join("")+'</div>'+
+ '<div class="iabar"><textarea class="inp" id="iaQ" rows="2" placeholder="Pergunte sobre doenças, doses, condutas..." onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();iaSend()}"></textarea><div class="row" style="gap:6px"><button class="btn" aria-label="Ditar" onclick="ditar(\'iaQ\',this)">🎤</button><button class="btn pri" id="iaBtn" onclick="iaSend()">Enviar</button></div></div>'+
+ '<p class="xs muted">IA: Google Gemini (plano gratuito, modelo '+esc(iaModel())+'). Não inclua dados identificáveis de tutores. <a href="javascript:void(0)" onclick="if(confirm(\'Remover a chave da IA deste aparelho?\')){store.set(\'iaKey\',\'\');rerender()}">Trocar chave</a></p></div>'}
+async function iaSend(){const el=document.getElementById("iaQ"),q=(el.value||"").trim();if(!q)return;
+ if(iaUsoHoje()>=IA_LIM_DIA){toast("Limite de "+IA_LIM_DIA+" perguntas por dia atingido");return}
+ const C=S.iaChat||(S.iaChat=[]);const ctx=iaContext(q);C.push({r:"u",t:q});const b=document.getElementById("iaBtn");
+ route._keep=true;rerender();const log=document.getElementById("iaLog");log.insertAdjacentHTML("beforeend",'<div class="iab iaa" id="iaWait">Pensando…</div>');document.getElementById("iaWait").scrollIntoView({block:"center"});
+ try{const hist=C.slice(-7);const t=await iaCall(hist,ctx.txt);iaConta();C.push({r:"a",t,refs:ctx.refs.filter(r=>t.includes(r.tag))});store.set("iaChat",C.slice(-30));route._keep=true;rerender();const L=document.querySelectorAll(".iab");if(L.length)L[L.length-1].scrollIntoView({block:"start"})}
+ catch(e){C.pop();const w=document.getElementById("iaWait");const m=String(e.message||"");const msg=e.status===429||/quota|exhausted/i.test(m)?"Limite gratuito do Google atingido no momento. Aguarde um minuto (ou até amanhã, se for o limite diário) e tente de novo.":e.status===400&&/API key/i.test(m)||e.status===403?"Chave da IA inválida ou sem permissão. Toque em “Trocar chave” e cole uma chave nova.":e instanceof TypeError?"Sem conexão com a internet.":"Não foi possível responder: "+m;
+  if(w)w.outerHTML='<div class="note bad">'+esc(msg)+'</div>';const i=document.getElementById("iaQ");if(i)i.value=q}}

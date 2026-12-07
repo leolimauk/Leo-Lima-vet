@@ -1,6 +1,6 @@
 /* ================= Navegação: menu agrupado, atalhos, perfil de espécies, calculadoras em grupos ================= */
 const MENU_G=[
- ["Atendimento",[["#/pacientes","Pacientes","paw","c6","Prontuário · peso · fotos"],["#/agenda","Agenda","clock","c2","Retornos · lembretes"],["#/receita","Receituário","file","c2","Receita pronta em PDF"],["#/docs","Documentos","clip","c2","Termos · atestados · laudos"],["#/internacao","Internação","clock","c5","Medicações · SBAR"]]],
+ ["Atendimento",[["#/ia","Pergunte à IA","quiz","c5","Doenças, doses e condutas"],["#/pacientes","Pacientes","paw","c6","Prontuário · peso · fotos"],["#/agenda","Agenda","clock","c2","Retornos · lembretes"],["#/receita","Receituário","file","c2","Receita pronta em PDF"],["#/docs","Documentos","clip","c2","Termos · atestados · laudos"],["#/internacao","Internação","clock","c5","Medicações · SBAR"]]],
  ["Medicamentos e cálculos",[["#/bulario","Bulário veterinário","pill","c1","Doses por espécie"],["#/farmacia","Farmácia humana","pill","c8","Lista CMED/Anvisa"],["#/calc","Calculadoras","calc","c1","Doses · fluidos · infusão"],["#/calc/extra","Dose extra-label","swap","c1","Estimativa pela bula"],["#/calc/inter","Interações","alert","c3","Pares perigosos"],["#/tox","Toxicologia","alert","c3","Antídotos e condutas"],["#/favoritos","Favoritos","star","c2","Seus fármacos salvos"]]],
  ["Emergência",[["#/plantao","Modo Plantão","bolt","c3","Doses de emergência · RCP"],["#/emergencia","Emergência","cross","c3","Triagem · choque · FAST"],["#/protocolos","Protocolos","heart","c3","DVG · obstrução · convulsão"],["#/procedimentos","Procedimentos","syringe","c5","Passo a passo"],["#/anestesia","Anestesia","syringe","c5","ASA · jejum · checklist"]]],
  ["Diagnóstico",[["#/diag","Diagnósticos","search","c5","Queixas · IRIS · ACVIM"],["#/lab","Laboratório","flask","c1","Hemograma · bioquímica"],["#/radio","Radiologia","xray","c8","Atlas · VHS"],["#/derm","Dermatologia","paw","c7","Atlas e diferencial"],["#/escalas","Escalas clínicas","gauge","c6","Dor · ECC · coma"],["#/fisio","Valores fisiológicos","gauge","c6","FC · FR · T"],["#/odontovet","Odontograma","tooth","c4","Triadan · AVDC"]]],
@@ -8,7 +8,7 @@ const MENU_G=[
  ["Estudo",[["#/apostila","Apostila","bookopen","c8","Farmacologia · 174 páginas"],["#/casos","Casos clínicos","book","c4","Modo estudo"],["#/quiz","Quiz","quiz","c4","Concursos · residência"],["#/legislacao","Legislação","scale","c8","MAPA · ANVISA · CFMV"]]],
  ["Conta",[["#/ajustes","Ajustes","gear","c8","Prescritor · timbre · backup"]]]
 ];
-const PIN_DEF=["#/diag","#/tox","#/plantao","#/receita","#/agenda","#/calc/fluido"];
+const PIN_DEF=["#/ia","#/diag","#/tox","#/plantao","#/receita","#/agenda","#/calc/fluido"];
 function menuAll(){const L=[];MENU_G.forEach(g=>g[1].forEach(x=>L.push(x)));TOOLS.forEach(t=>{const h="#/calc/"+t[0];if(!L.find(x=>x[0]===h))L.push([h,t[1],t[2],"c1","Calculadora"])});return L}
 function pins(){const p=store.get("pins",null);return Array.isArray(p)?p:PIN_DEF}
 function menuTile(x){return tile(x[0],x[2],x[3],x[1],x[4])}
