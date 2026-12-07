@@ -193,6 +193,7 @@ textarea.inp{min-height:84px;resize:vertical}
 .iasrc{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px}.iasrc a{color:var(--accent)}
 .iabar{display:flex;gap:8px;align-items:flex-end;position:sticky;bottom:calc(var(--nav-h) + var(--safe-b) + 6px);background:var(--bg);padding:6px 0}
 .iabar textarea{flex:1;min-height:48px}
+.curcond{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-6px 0 12px}.curcond .btn{margin-left:auto;min-height:30px;padding:4px 10px}
 .list{display:flex;flex-direction:column;gap:8px}
 .item{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);cursor:pointer}
 .item:active{background:var(--surface-2)}
@@ -488,6 +489,7 @@ function route(){
   html=curBar(page,arg)+tipHtml(tipKey(page,arg))+html;
   app.innerHTML=html;
   fabSync(page);
+  if(typeof nvAuto==="function")nvAuto();
   AFTER.splice(0).forEach(fn=>{try{fn()}catch(e){console.error(e)}});
   document.getElementById("topSub").textContent=sub;
   const lb=document.getElementById("logoutBtn");if(lb)lb.style.display=(typeof AUTH_ON!=="undefined"&&AUTH_ON&&store.get("auth",null))?"flex":"none";

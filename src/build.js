@@ -3,7 +3,8 @@ const fs = require("fs"), path = require("path");
 const dir = __dirname;
 const rd = f => fs.readFileSync(path.join(dir, f), "utf8");
 global.D = [];
-for (const f of ["d1.js", "d2.js", "d3.js", "d4.js", "d5.js", "d6.js", "d7.js", "d8.js"]) eval(rd(f));
+for (const f of ["d1.js", "d2.js", "d3.js", "d4.js", "d5.js", "d6.js", "d7.js", "d8.js", "d9.js"]) eval(rd(f));
+if(typeof DPATCH!=="undefined")DPATCH.forEach(pt=>{const d=D.find(x=>x.n===pt.n);if(!d)throw new Error("DPATCH: não encontrado "+pt.n);d.d=d.d||{};d.x=d.x||{};Object.entries(pt.d||{}).forEach(([k,v])=>{if(!d.d[k])d.d[k]=v});Object.entries(pt.x||{}).forEach(([k,v])=>{if(!d.x[k])d.x[k]=v})});
 const dupN=D.map(d=>d.n).filter((x,i,a)=>a.indexOf(x)!==i);if(dupN.length)throw new Error("Fármacos duplicados: "+dupN);
 const TOX = eval(rd("tox.js") + ";TOX");
 const CASES_NEW = eval(rd("cases_new.js") + ";CASES_NEW");
@@ -68,7 +69,7 @@ const ICONS = {
 };
 const logo = rd("logo.uri").trim();
 const svg = n => `<svg class="i" viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
-let html = rd("app.html").replace("/*__FEAT__*/", () => rd("feat_vet.js")+"\n"+rd("feat_vet2.js")+"\n"+rd("feat_vet3.js")+"\n"+rd("feat_radio.js")+"\n"+rd("feat_apx.js")+"\n"+rd("feat_conta.js")+"\n"+rd("feat_pac.js")+"\n"+rd("feat_pac2.js")+"\n"+rd("feat_corpo.js")+"\n"+rd("feat_mat.js")+"\n"+rd("feat_extra3.js")+"\n"+rd("feat_timbre.js")+"\n"+rd("feat_farm.js")+"\n"+rd("feat_alo.js")+"\n"+rd("feat_hd.js")+"\n"+rd("feat_nav.js")+"\n"+rd("feat_ux.js")+"\n"+rd("feat_ia.js"));
+let html = rd("app.html").replace("/*__FEAT__*/", () => rd("feat_vet.js")+"\n"+rd("feat_vet2.js")+"\n"+rd("feat_vet3.js")+"\n"+rd("feat_radio.js")+"\n"+rd("feat_apx.js")+"\n"+rd("feat_conta.js")+"\n"+rd("feat_pac.js")+"\n"+rd("feat_pac2.js")+"\n"+rd("feat_corpo.js")+"\n"+rd("feat_mat.js")+"\n"+rd("feat_extra3.js")+"\n"+rd("feat_timbre.js")+"\n"+rd("feat_farm.js")+"\n"+rd("feat_alo.js")+"\n"+rd("feat_hd.js")+"\n"+rd("feat_nav.js")+"\n"+rd("feat_ux.js")+"\n"+rd("feat_ia.js")+"\n"+rd("feat_mais.js"));
 const FBKEY=(()=>{try{return JSON.parse(rd("firebase.json")).apiKey||""}catch(e){return ""}})();
 html=html.replace("__FB_KEY__",FBKEY);
 html=html.replace("/*__FARM__*/[]",()=>{const F=JSON.parse(rd("farmacia.json"));let X={add:[],brands:{},tarja:{}};try{X=JSON.parse(rd("farm_extra.json"))}catch(e){}
