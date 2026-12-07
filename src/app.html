@@ -126,6 +126,7 @@ textarea.inp{min-height:84px;resize:vertical}
 .note b{font-weight:800}
 /* ---------- Home ---------- */
 .hero{background:radial-gradient(120% 140% at 0% 0%,#1d4ed8 0%,#13265c 45%,#0b1224 100%);color:#fff;border-radius:22px;padding:20px;display:flex;gap:16px;align-items:center;box-shadow:0 14px 30px rgba(2,6,23,.25);overflow:hidden;position:relative}
+.hero{position:relative;overflow:hidden}.hero>*{position:relative}.hero .hsym{position:absolute;right:-14px;bottom:-34px;width:150px;height:183px;color:#fff;opacity:.09;pointer-events:none}
 .hero img{width:92px;height:92px;border-radius:22px;border:3px solid var(--copper-2);background:#fff;flex:none}
 .hero h1{font-size:22px;color:#fff}
 .hero p{margin:6px 0 0;color:#c7d2fe;font-size:13.5px}
@@ -260,7 +261,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .brand b{font-size:16.5px;font-weight:800}.brand b span{color:var(--accent)}.brand small{color:var(--muted)}
 .tbtn{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .hero{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none}
-.hero img{border:0;background:none;border-radius:20px}.hero h1{color:var(--ink)}.hero p{color:var(--muted)}
+.hero img{border:0;background:none;border-radius:20px}.hero .hsym{color:var(--accent);opacity:.07}.hero h1{color:var(--ink)}.hero p{color:var(--muted)}
 .hero .inp{background:var(--surface-2);color:var(--ink);border:1.5px solid var(--line-2)}.hero .search svg{color:var(--muted)}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .out{background:var(--accent-soft);border:1px solid var(--accent)}
@@ -525,7 +526,7 @@ function vHome(){
   const day=Math.floor(Date.now()/864e5);const cd=CASES[day%CASES.length];
   const fav=[...S.favs].map(id=>DM[id]).filter(Boolean).slice(0,6);
   const rec=S.recent.map(id=>DM[id]).filter(Boolean).slice(0,6);
-  return '<section class="hero"><img src="'+LOGO+'" alt="" /><div style="flex:1;min-width:0;width:100%"><h1>Clínica Vet Pro</h1><p>Bulário, doses por espécie, calculadoras, toxicologia e casos clínicos — funciona offline.</p>'+
+  return '<section class="hero">'+vsym("hsym")+'<img src="'+LOGO+'" alt="" /><div style="flex:1;min-width:0;width:100%"><h1>Clínica Vet Pro</h1><p>Bulário, doses por espécie, calculadoras, toxicologia e casos clínicos — funciona offline.</p>'+
   '<div class="search">'+ic("search")+'<input class="inp" placeholder="Buscar: meloxicam, Cerenia, lírio, piometra..." onfocus="openSearch(this.value);this.blur()" readonly /></div></div></section>'+
   accBanner()+agHomeCard()+homePins()+
   '<div class="stats" style="margin-top:16px"><div class="stat"><b>'+DRUGS.length+'</b><span>fármacos (monografias únicas)</span></div><div class="stat"><b>'+nDose+'</b><span>doses por espécie</span></div><div class="stat"><b>'+(TOX.length+INTER.length)+'</b><span>toxinas e interações</span></div><div class="stat"><b>'+CASES.length+'</b><span>casos clínicos</span></div></div>'+
@@ -536,7 +537,7 @@ function vHome(){
   disclaimer();
 }
 function tile(h,i,c,t,s){return '<a class="tile" href="'+h+'"><div class="ic '+c+'">'+ic(i)+'</div><b>'+t+'</b><span>'+s+'</span></a>'}
-function disclaimer(){return '<p class="disc">Ferramenta de apoio à decisão clínica para médicos-veterinários. As doses seguem referências consagradas de farmacologia veterinária (ex.: Plumb\'s, BSAVA, Carpenter\'s Exotic Formulary) e podem variar entre fontes — confira a bula do produto registrado, a legislação vigente e o julgamento clínico. Não substitui avaliação profissional.</p>'}
+function disclaimer(){return '<p class="disc">'+vsym("","width:14px;height:17px;vertical-align:-3px;margin-right:6px;color:var(--accent);opacity:.8")+'Ferramenta de apoio à decisão clínica para médicos-veterinários. As doses seguem referências consagradas de farmacologia veterinária (ex.: Plumb\'s, BSAVA, Carpenter\'s Exotic Formulary) e podem variar entre fontes — confira a bula do produto registrado, a legislação vigente e o julgamento clínico. Não substitui avaliação profissional.</p>'}
 function setMedSp(s){S.sp=s;store.set("medSp",s)}
 
 /* ================= Bulário ================= */

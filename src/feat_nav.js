@@ -13,7 +13,7 @@ function menuAll(){const L=[];MENU_G.forEach(g=>g[1].forEach(x=>L.push(x)));TOOL
 function pins(){const p=store.get("pins",null);return Array.isArray(p)?p:PIN_DEF}
 function menuTile(x){return tile(x[0],x[2],x[3],x[1],x[4])}
 
-function vMenu(){return '<div class="stack"><h1 style="margin:0">Menu</h1>'+MENU_G.map(g=>'<div class="sec-l" style="margin-top:8px">'+g[0]+'</div><div class="mgrid">'+g[1].map(x=>'<a class="mrow" href="'+x[0]+'"><span class="ic '+x[3]+'">'+ic(x[2],18)+'</span><span><b>'+x[1]+'</b><small>'+x[4]+'</small></span></a>').join("")+'</div>').join("")+
+function vMenu(){return '<div class="stack"><h1 style="margin:0;display:flex;align-items:center;gap:10px">'+vsym("","width:26px;height:32px;color:var(--accent)")+'Menu</h1>'+MENU_G.map(g=>'<div class="sec-l" style="margin-top:8px">'+g[0]+'</div><div class="mgrid">'+g[1].map(x=>'<a class="mrow" href="'+x[0]+'"><span class="ic '+x[3]+'">'+ic(x[2],18)+'</span><span><b>'+x[1]+'</b><small>'+x[4]+'</small></span></a>').join("")+'</div>').join("")+
  (store.get("owner",false)?'<a class="mrow" href="#/admin"><span class="ic c8">'+ic("gear",18)+'</span><span><b>Usuários (admin)</b><small>Acessos e testes</small></span></a>':"")+'</div>'}
 
 function vAtalhos(){const p=pins();return '<div class="stack"><h1 style="margin:0">Meus atalhos</h1><p class="muted sm" style="margin:0">Escolha até 8 atalhos para a tela inicial. Toque para marcar ou desmarcar.</p>'+
@@ -34,7 +34,7 @@ function setPerfil(k){store.set("perfil",k);const m=perfSp();if(!m.includes(S.ca
 function perfBtns(){const cur=store.get("perfil","");return Object.keys(PERF).map(k=>'<button class="btn block '+(cur===k?"pri":"")+'" style="justify-content:flex-start;gap:12px;min-height:56px" onclick="setPerfil(\''+k+'\')"><span style="font-size:22px">'+PERF[k].e+'</span><span style="text-align:left"><b>'+PERF[k].n+'</b><br/><small class="muted">'+(PERF[k].sp?PERF[k].sp.map(x=>SPM[x].n).join(", "):"Todas as 10 espécies")+'</small></span></button>').join("")}
 function perfAsk(){if(store.get("perfil",null)||document.getElementById("perfOv"))return false;if(typeof AUTH_ON!=="undefined"&&AUTH_ON&&!store.get("auth",null))return false;
  const ov=document.createElement("div");ov.id="perfOv";ov.className="lg show";ov.style.zIndex=160;
- ov.innerHTML='<div class="box"><div class="xs" style="letter-spacing:.2em;font-weight:800;color:var(--accent)">BEM-VINDO(A)</div><h2 style="margin:4px 0 6px">Quais animais você atende?</h2><p class="sm muted" style="margin:0 0 14px">O bulário, as calculadoras e o plantão vão abrir com essas espécies primeiro. Dá para mudar depois em Ajustes.</p><div class="stack" style="gap:8px">'+perfBtns()+'</div></div>';
+ ov.innerHTML='<div class="box">'+vsym("","display:block;width:44px;height:54px;margin:0 auto 8px;color:var(--accent)")+'<div class="xs" style="letter-spacing:.2em;font-weight:800;color:var(--accent);text-align:center">BEM-VINDO(A)</div><h2 style="margin:4px 0 6px">Quais animais você atende?</h2><p class="sm muted" style="margin:0 0 14px">O bulário, as calculadoras e o plantão vão abrir com essas espécies primeiro. Dá para mudar depois em Ajustes.</p><div class="stack" style="gap:8px">'+perfBtns()+'</div></div>';
  document.body.appendChild(ov);return true}
 function vPerfCard(){return '<div class="card"><h3>Perfil de atendimento</h3><p class="sm muted" style="margin:4px 0 10px">Define as espécies que aparecem primeiro no bulário e nas calculadoras.</p><div class="stack" style="gap:8px">'+perfBtns()+'</div></div>'}
 
