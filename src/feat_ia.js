@@ -47,8 +47,9 @@ async function iaModelList(){const c=store.get("iaML",null);if(c&&Date.now()-c.t
   if(L.length)store.set("iaML",{t:Date.now(),L});return L}catch(e){return[]}}
 function iaVer(n){const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0}
 function iaBusy(e){return [429,500,502,503,504].includes(e.status)||/high demand|overload|unavailable|exhaust|quota|rate|try again/i.test(e.message||"")}
-async function iaCall(msgs,ctx){const B="https://generativelanguage.googleapis.com/v1beta/models";
- const body={systemInstruction:{parts:[{text:iaSystem()}]},contents:msgs.map((m,i)=>({role:m.r==="u"?"user":"model",parts:[{text:(i===msgs.length-1&&m.r==="u"&&ctx?"FONTES DO APP:\n"+ctx+"\n\nPERGUNTA: ":"")+m.t}]})),generationConfig:{temperature:0.2,maxOutputTokens:3000}};
+async function iaCall(msgs,ctx){const body={systemInstruction:{parts:[{text:iaSystem()}]},contents:msgs.map((m,i)=>({role:m.r==="u"?"user":"model",parts:[{text:(i===msgs.length-1&&m.r==="u"&&ctx?"FONTES DO APP:\n"+ctx+"\n\nPERGUNTA: ":"")+m.t}]})),generationConfig:{temperature:0.2,maxOutputTokens:3000}};
+ return iaRun(body)}
+async function iaRun(body){const B="https://generativelanguage.googleapis.com/v1beta/models";
  const go=async(mdl,think)=>{const bd=JSON.parse(JSON.stringify(body));if(think)bd.generationConfig.thinkingConfig={thinkingBudget:0};
   const r=await iaHttp(B+"/"+encodeURIComponent(mdl)+":generateContent","POST",bd,60000);if(!r.ok){const e=new Error((r.j.error&&r.j.error.message)||("HTTP "+r.status));e.status=r.status;throw e}return r.j};
  const run=async mdl=>{const th=/^gemini-2\.5-flash/.test(mdl);try{return await go(mdl,th)}catch(e){if(th&&e.status===400&&/think/i.test(e.message))return await go(mdl,false);throw e}};

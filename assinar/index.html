@@ -61,7 +61,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 0 40px;b
  <div>
   <h1>A resposta certa, <span>na hora do plantão.</span></h1>
   <p class="lead">Bulário com 507 fármacos e doses para 10 espécies, as 1.715 substâncias da farmácia humana, calculadoras, Modo Plantão, apoio ao diagnóstico, receitas e prontuário com fotos — tudo no celular e funcionando sem internet.</p>
-  <div class="btns"><a class="btn pri" href="../">🎁 Teste grátis por 7 dias</a><a class="btn wa" id="wa1" href="#" target="_blank" rel="noopener">💬 Assinar pelo WhatsApp</a></div>
+  <div class="btns"><a class="btn pri" href="../">🎁 Teste grátis por 7 dias</a><a class="btn ghost" id="pg1" href="../?assinar=1">💳 Pagar agora</a><a class="btn wa" id="wa1" href="#" target="_blank" rel="noopener">💬 Assinar pelo WhatsApp</a></div>
   <p class="note">Sem cartão para testar. Android (APK e em breve na Play Store), iPhone e computador pelo navegador.</p>
   <div class="stats"><div class="stat"><b>507</b><span>fármacos com dose</span></div><div class="stat"><b>10</b><span>espécies</span></div><div class="stat"><b>62</b><span>casos clínicos</span></div><div class="stat"><b>1.715</b><span>substâncias da farmácia humana</span></div></div>
  </div>
@@ -105,6 +105,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 0 40px;b
 <script>
 var wa="https://wa.me/5521999513314?text="+encodeURIComponent("Olá! Quero assinar o Clínica Vet Pro.");
 document.getElementById("wa1").href=wa;document.getElementById("wa2").href=wa;
+var ref=(location.search.match(/[?&]ref=([A-Za-z0-9]{6})/)||[])[1];if(ref){document.querySelectorAll('a[href="../"],a[href="../?assinar=1"]').forEach(function(a){a.href=a.getAttribute("href")+(a.getAttribute("href").indexOf("?")>0?"&":"?")+"ref="+ref});}
 </script>
 </body>
 </html>
