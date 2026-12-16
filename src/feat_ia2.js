@@ -11,7 +11,7 @@ function iaPop(title,html,actions){const o=document.getElementById("iaPop");if(o
 
 /* ---------- 5. Interpretar exame por foto ---------- */
 function exPick(cb){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=async()=>{if(!i.files[0])return;try{cb(await pcReduz(i.files[0]))}catch(e){toast("Não foi possível ler a imagem")}};i.click()}
-async function iaExame(img,spHint,save){if(!iaOn()){toast("Ative o assistente em Pergunte à IA");return}if(iaUsoHoje()>=IA_LIM_DIA){toast("Limite diário do assistente atingido");return}
+async function iaExame(img,spHint,save){if(!iaOn()){toast("Ative o assistente em Pergunte à IA");return}if(!iaLimOk()){toast("Limite diário do assistente atingido");return}
  const c=curG(),sp=spHint||(c&&c.sp)||"dog";
  iaPop("Interpretação do exame",'<img src="'+img+'" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:#000" /><div class="iab iaa" id="iaExW" style="margin-top:10px;max-width:100%">Lendo o exame…</div>');
  const sys="Você é um assistente de patologia clínica veterinária para médicos-veterinários no Brasil. Responda em português, em tópicos curtos.";
