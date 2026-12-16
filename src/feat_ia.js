@@ -3,6 +3,10 @@ const IA_MODEL_DEF="gemini-2.5-flash";
 const IA_LIM_DIA=40;
 function iaIlim(){const a=store.get("auth",null);return !!(a&&String(a.email||"").toLowerCase()==="leolimauk@gmail.com")}
 function iaLimOk(){return iaIlim()||iaUsoHoje()<IA_LIM_DIA}
+const IA_LIM_FOTO=10;
+function iaFotoHoje(){const d=new Date().toISOString().slice(0,10),u=store.get("iaUsoF",{});return u.d===d?u.n:0}
+function iaContaFoto(){const d=new Date().toISOString().slice(0,10),u=store.get("iaUsoF",{});store.set("iaUsoF",{d,n:(u.d===d?u.n:0)+1})}
+function iaFotoOk(){return iaIlim()||iaFotoHoje()<IA_LIM_FOTO}
 const IA_STOP=new Set("a o os as um uma uns umas de do da dos das no na nos nas em para por com sem que qual quais como quando onde porque por que e ou se ser ter tem ha há meu minha seu sua isso esse essa este esta pode posso devo deve fazer usar dar é são está estao estão foi muito mais menos sobre entre ao aos à às pelo pela pelos pelas animal paciente caso dose doses".split(" "));
 function iaKey(){return store.get("iaKey","")}
 function iaModel(){return store.get("iaModel","")||IA_MODEL_DEF}
@@ -78,7 +82,7 @@ function vIa(){const C=S.iaChat||(S.iaChat=store.get("iaChat",[]));
   return head+'<div class="empty">'+(st==="net"?"Sem conexão com a internet. Tente de novo quando estiver on-line.":"O assistente ainda não foi ativado pelo administrador. Tente novamente mais tarde.")+'<br/><button class="btn sm" style="margin-top:10px" onclick="S.iaSt=null;rerender()">Tentar de novo</button></div></div>'}
  const usados=iaUsoHoje();
  return '<div class="stack"><div class="row between" style="gap:8px"><h1 style="margin:0;display:flex;align-items:center;gap:10px">'+vsym("","width:26px;height:32px;color:var(--accent)")+'Pergunte à IA</h1>'+(C.length?'<button class="btn sm" onclick="S.iaChat=[];store.set(\'iaChat\',[]);rerender()">Nova conversa</button>':"")+'</div>'+
- '<div class="note info sm" style="margin:0">Respostas baseadas no conteúdo do app (monografias, toxicologia, protocolos, diagnósticos e casos), com as fontes em links. Apoio clínico — confira sempre. '+(iaIlim()?'Perguntas ilimitadas.':usados+'/'+IA_LIM_DIA+' perguntas hoje.')+'</div>'+
+ '<div class="note info sm" style="margin:0">Respostas baseadas no conteúdo do app (monografias, toxicologia, protocolos, diagnósticos e casos), com as fontes em links. Apoio clínico — confira sempre. '+(iaIlim()?'Perguntas e fotos ilimitadas.':usados+'/'+IA_LIM_DIA+' perguntas e '+iaFotoHoje()+'/'+IA_LIM_FOTO+' exames por foto hoje.')+'</div>'+
  (C.length?"":'<div class="wrapc">'+["Gato com DRC e vômito: qual antiemético usar?","Cão intoxicado por chocolate: conduta","Dose de meloxicam em gato e cuidados","Diferenciais de poliúria e polidipsia em cão idoso"].map(x=>'<button class="chip" onclick="document.getElementById(\'iaQ\').value=this.textContent;iaSend()">'+x+'</button>').join("")+'</div>')+
  '<div id="iaLog" class="stack" style="gap:10px">'+C.map(m=>m.r==="u"?'<div class="iab iau">'+esc(m.t)+'</div>':'<div class="iab iaa">'+iaMd(m.t,m.refs)+(m.refs&&m.refs.length?'<div class="iasrc"><b>Fontes do app:</b> '+m.refs.map(r=>'<a href="'+r.h+'">'+r.tag+' · '+esc(r.n)+'</a>').join(" · ")+'</div>':"")+'</div>').join("")+'</div>'+
  '<div class="iabar"><textarea class="inp" id="iaQ" rows="2" placeholder="Pergunte sobre doenças, doses, condutas..." onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();iaSend()}"></textarea><div class="row" style="gap:6px"><button class="btn" aria-label="Ditar" onclick="ditar(\'iaQ\',this)">🎤</button><button class="btn pri" id="iaBtn" onclick="iaSend()">Enviar</button></div></div>'+

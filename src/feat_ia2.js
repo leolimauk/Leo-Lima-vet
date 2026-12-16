@@ -4,14 +4,14 @@ function iaSpNome(){const c=curG();return c&&SPM[c.sp]?SPM[c.sp].n:""}
 function labRefTxt(sp){if(!DATA.labref||!["dog","cat"].includes(sp))return"";const i=sp==="dog"?3:4;
  return "Valores de referência do app ("+SPM[sp].n+"): "+DATA.labref.map(r=>r[1]+" "+r[i][0]+"–"+r[i][1]+" "+r[2]).join("; ")}
 async function iaAsk(text,img,sys,maxTok){const parts=[{text}];if(img)parts.push({inline_data:{mime_type:"image/jpeg",data:img.replace(/^data:[^,]+,/,"")}});
- const t=await iaRun({systemInstruction:{parts:[{text:sys||iaSystem()}]},contents:[{role:"user",parts}],generationConfig:{temperature:0.2,maxOutputTokens:maxTok||3000}});iaConta();return t}
+ const t=await iaRun({systemInstruction:{parts:[{text:sys||iaSystem()}]},contents:[{role:"user",parts}],generationConfig:{temperature:0.2,maxOutputTokens:maxTok||3000}});if(img)iaContaFoto();else iaConta();return t}
 function iaErrMsg(e){const m=String(e&&e.message||e);return m==="busy"||(e&&e.status===503)?"O assistente está com muita demanda agora. Tente de novo em 1–2 minutos.":(e&&e.status===429)?"Limite de uso do assistente atingido no momento.":"Não foi possível usar o assistente: "+m}
 function iaPop(title,html,actions){const o=document.getElementById("iaPop");if(o)o.remove();const ov=document.createElement("div");ov.id="iaPop";ov.className="ov show";ov.onclick=e=>{if(e.target===ov)ov.remove()};
  ov.innerHTML='<div class="box" style="max-height:88vh;overflow:auto"><div class="row between"><h2 style="margin:0;display:flex;gap:8px;align-items:center">'+vsym("","width:22px;height:27px;color:var(--accent)")+esc(title)+'</h2><button class="btn ghost" onclick="document.getElementById(\'iaPop\').remove()">Fechar</button></div><div id="iaPopB" style="margin-top:10px">'+html+'</div>'+(actions?'<div class="actions" style="margin-top:12px">'+actions+'</div>':"")+'</div>';document.body.appendChild(ov);return ov}
 
 /* ---------- 5. Interpretar exame por foto ---------- */
 function exPick(cb){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=async()=>{if(!i.files[0])return;try{cb(await pcReduz(i.files[0]))}catch(e){toast("Não foi possível ler a imagem")}};i.click()}
-async function iaExame(img,spHint,save){if(!iaOn()){toast("Ative o assistente em Pergunte à IA");return}if(!iaLimOk()){toast("Limite diário do assistente atingido");return}
+async function iaExame(img,spHint,save){if(!iaOn()){toast("Ative o assistente em Pergunte à IA");return}if(!iaFotoOk()){toast("Limite de "+IA_LIM_FOTO+" exames por foto por dia atingido");return}
  const c=curG(),sp=spHint||(c&&c.sp)||"dog";
  iaPop("Interpretação do exame",'<img src="'+img+'" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:#000" /><div class="iab iaa" id="iaExW" style="margin-top:10px;max-width:100%">Lendo o exame…</div>');
  const sys="Você é um assistente de patologia clínica veterinária para médicos-veterinários no Brasil. Responda em português, em tópicos curtos.";
@@ -36,14 +36,14 @@ function exDel(id,xid){const p=pcP(id),i=(p.exames||[]).findIndex(x=>x.id===xid)
 function exIa(id,xid){FOTODB.get(xid).then(o=>{if(!o){toast("Arquivo não está neste aparelho");return}const p=pcP(id);iaExame(o.data,SPM[p.sp]?p.sp:"dog",t=>{const x=(p.exames||[]).find(y=>y.id===xid);if(x){x.ia=t;p.up=Date.now();pcSave()}})})}
 
 /* ---------- 6. Organizar atendimento com IA ---------- */
-async function iaAtend(id){const el=document.getElementById("atA");if(!el)return;const txt=el.value.trim();if(txt.length<15){toast("Escreva ou dite a anamnese primeiro");return}
+async function iaAtend(id){const el=document.getElementById("atA");if(!el)return;if(!iaLimOk()){toast("Limite de "+IA_LIM_DIA+" usos do assistente por dia atingido");return}const txt=el.value.trim();if(txt.length<15){toast("Escreva ou dite a anamnese primeiro");return}
  const p=pcP(id),b=document.getElementById("iaAtB");if(b){b.disabled=true;b.textContent="Organizando…"}
  const prompt="Organize as anotações abaixo de um atendimento veterinário ("+(p?pcSp(p).n+(pcPeso(p)?", "+pcPeso(p)+" kg":""):"")+") em texto de prontuário, em português, com estas seções quando houver informação: Queixa principal; Histórico/anamnese; Exame físico; Suspeitas diagnósticas; Conduta/plano. Não invente dados que não estão nas anotações; corrija apenas a forma (ditado por voz). Não use markdown, apenas os títulos das seções seguidos de dois-pontos.\n\nANOTAÇÕES:\n"+txt;
  try{const t=await iaAsk(prompt,null,"Você é um assistente que organiza prontuários veterinários. Seja fiel ao conteúdo.",2000);S.atPrev=txt;el.value=t.replace(/\*\*/g,"").trim();toast("Organizado — confira o texto");const u=document.getElementById("iaAtU");if(u)u.style.display=""}
  catch(e){toast(iaErrMsg(e))}finally{if(b){b.disabled=false;b.textContent="✨ Organizar com IA"}}}
 
 /* ---------- 7. Orientações ao tutor ---------- */
-async function iaTutor(){const R=S.rx,items=R.items||[];if(!items.length){toast("Adicione itens à receita primeiro");return}
+async function iaTutor(){if(!iaLimOk()){toast("Limite de "+IA_LIM_DIA+" usos do assistente por dia atingido");return}const R=S.rx,items=R.items||[];if(!items.length){toast("Adicione itens à receita primeiro");return}
  const P=R.pat||{};const lista=items.map((it,i)=>(i+1)+". "+it.n+(it.pres?" ("+it.pres+")":"")+": "+(it.pos||"")).join("\n");
  iaPop("Orientações ao tutor",'<div class="iab iaa" id="iaTuW" style="max-width:100%">Escrevendo…</div>');
  const prompt="Escreva orientações para o TUTOR (leigo) de um(a) "+(P.sp||"animal")+(P.nome?" chamado(a) "+P.nome:"")+", em português simples e acolhedor, para enviar por WhatsApp, sobre a receita abaixo. Inclua: como dar cada medicamento (com dicas práticas: comprimido escondido no petisco, seringa no canto da boca etc.), horários sugeridos, cuidados e efeitos que podem acontecer, e SINAIS DE ALERTA para procurar o veterinário imediatamente. Não altere doses nem acrescente medicamentos. Use frases curtas e emojis com moderação. Termine com: \"Qualquer dúvida, fale com a gente.\"\n\nRECEITA:\n"+lista;
