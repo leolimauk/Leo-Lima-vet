@@ -16,9 +16,19 @@ async function iaExame(img,spHint,save){if(!iaOn()){toast("Ative o assistente em
  iaPop("Interpretação do exame",'<img src="'+img+'" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:#000" /><div class="iab iaa" id="iaExW" style="margin-top:10px;max-width:100%">Lendo o exame…</div>');
  const sys="Você é um assistente de patologia clínica veterinária para médicos-veterinários no Brasil. Responda em português, em tópicos curtos.";
  const prompt="Leia a imagem deste exame laboratorial de um(a) "+SPM[sp].n+(c&&c.w?" de "+c.w+" kg":"")+". 1) Transcreva os parâmetros com valor e unidade. 2) Marque com ↑ ou ↓ os que estiverem fora da referência — use a referência impressa no laudo; se não houver, use: "+labRefTxt(sp)+". 3) Interprete o conjunto (padrões, ex.: anemia regenerativa, azotemia pré-renal, colestase). 4) Liste os principais diferenciais e exames complementares sugeridos. Se algum valor estiver ilegível, diga. Não invente valores. Termine lembrando que é apoio à interpretação.";
- try{const t=await iaAsk(prompt,img,sys,3500);const w=document.getElementById("iaExW");if(w)w.innerHTML=iaMd(t,[]);if(save)save(t);
-  const a=document.querySelector("#iaPop .box");if(a)a.insertAdjacentHTML("beforeend",'<div class="actions" style="margin-top:10px"><button class="btn" onclick="copy(document.getElementById(\'iaExW\').innerText)">'+ic("copy",16)+' Copiar</button></div>')}
- catch(e){const w=document.getElementById("iaExW");if(w)w.outerHTML='<div class="note bad">'+esc(iaErrMsg(e))+'</div>'}}
+ const w0=document.getElementById("iaExW"),t0=Date.now();let fase="Lendo o exame";clearInterval(iaExame._iv);iaExame._iv=setInterval(()=>{const w=document.getElementById("iaExW");if(!w||!w.dataset.wait){clearInterval(iaExame._iv);return}w.textContent=fase+"… "+Math.round((Date.now()-t0)/1000)+" s"},1000);if(w0)w0.dataset.wait=1;
+ const done=(t,ocr)=>{clearInterval(iaExame._iv);const w=document.getElementById("iaExW");if(w){delete w.dataset.wait;w.innerHTML=(ocr?'<div class="xs muted" style="margin-bottom:6px">Texto do laudo lido no aparelho — confira os valores com a imagem.</div>':'')+iaMd(t,[])}if(save)save(t);
+  const a=document.querySelector("#iaPop .box");if(a)a.insertAdjacentHTML("beforeend",'<div class="actions" style="margin-top:10px"><button class="btn" onclick="copy(document.getElementById(\'iaExW\').innerText)">'+ic("copy",16)+' Copiar</button></div>')};
+ const small=await iaImgSmall(img,1280,.82);
+ try{done(await iaAsk(prompt,small,sys,3500));return}catch(e){if(/filtro de segurança/.test(e.message||"")){clearInterval(iaExame._iv);const w=document.getElementById("iaExW");if(w)w.outerHTML='<div class="note bad">'+esc(e.message)+'</div>';return}}
+ try{fase="Lendo o texto do laudo no aparelho";const txt=await iaOCR(small,p=>{fase="Lendo o texto do laudo no aparelho ("+p+"%)"});
+  if(!txt||txt.replace(/\s/g,"").length<30)throw new Error("Não foi possível ler o texto da imagem. Tire a foto de perto, reta e com boa luz.");
+  fase="Interpretando";done(await iaAsk(prompt.replace("Leia a imagem deste exame laboratorial","Interprete este exame laboratorial (texto extraído da foto por OCR; pode haver erros de leitura)")+"\n\nTEXTO DO LAUDO:\n"+txt.slice(0,6000),null,sys,3500),true)}
+ catch(e){clearInterval(iaExame._iv);const w=document.getElementById("iaExW");if(w)w.outerHTML='<div class="note bad">'+esc(/foto de perto/.test(e.message||"")?e.message:iaErrMsg(e))+'</div>'}}
+function iaImgSmall(src,M,q){return new Promise(res=>{const im=new Image();im.onload=()=>{let w=im.width,h=im.height;if(Math.max(w,h)>M){const r=M/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r)}const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);try{res(c.toDataURL("image/jpeg",q))}catch(e){res(src)}};im.onerror=()=>res(src);im.src=src})}
+function iaLoadScript(u){return new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement("script");s.src=u;s.onload=res;s.onerror=()=>rej(new Error("Sem internet para carregar o leitor de texto"));document.head.appendChild(s)})}
+async function iaOCR(img,prog){await iaLoadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+ const r=await Tesseract.recognize(img,"por",{logger:m=>{if(m.status==="recognizing text"&&prog)prog(Math.round((m.progress||0)*100))}});return (r&&r.data&&r.data.text||"").trim()}
 
 /* ---------- 9. Exames anexados ao prontuário ---------- */
 function vPcEx(p,id){const L=(p.exames||[]).slice().sort((a,b)=>b.ts-a.ts);
