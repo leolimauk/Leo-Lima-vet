@@ -56,3 +56,10 @@ admIaCard=function(){const k=iaK();const fld=(id,lab,ph,val,link,how)=>'<div cla
  fld("adIaGq","Servidor 2 — Groq","gsk_...",k.gq,"https://console.groq.com/keys","Crie a conta grátis → API Keys → Create API Key.")+
  fld("adIaOr","Servidor 3 — OpenRouter","sk-or-...",k.or,"https://openrouter.ai/settings/keys","Crie a conta grátis → Keys → Create Key (use modelos gratuitos).")+
  '<button class="btn pri block" style="margin-top:10px" onclick="admIaSave()">Salvar chaves</button><p class="xs muted" style="margin:8px 0 0">Depois de salvar, teste em Pergunte à IA → Diagnóstico.</p></div>'};
+// painel: carrega as chaves salvas no servidor e mostra a situação
+async function admIaLoad(){const st=document.getElementById("adIaSt");try{const j=await apxFS("GET","config/ia");const f=(j&&j.fields)||{};const g=n=>(f[n]&&f[n].stringValue)||"";
+ [["adIa","k","iaKey"],["adIaGq","gq","iaKeyGq"],["adIaOr","or","iaKeyOr"]].forEach(([id,fk,sk])=>{const v=g(fk);const e=document.getElementById(id);if(v){store.set(sk,v);if(e&&!e.value)e.value=v}});
+ if(st)st.innerHTML=(g("k")||g("gq")||g("or"))?"✅ Chaves salvas no servidor — valem para todos os usuários.":"⚠️ Nenhuma chave salva no servidor ainda.";}
+ catch(e){if(st)st.innerHTML=e.status===403?"⚠️ O servidor não deixou ler/gravar as chaves: publique a regra <b>config/ia</b> no Firestore. Enquanto isso, as chaves ficam só neste aparelho.":e.status===404?"⚠️ Nenhuma chave salva no servidor ainda.":"Não foi possível verificar o servidor ("+esc(e.message)+")."}}
+const _admIaCardS=admIaCard;admIaCard=function(){return _admIaCardS().replace('<button class="btn pri block" style="margin-top:10px" onclick="admIaSave()">','<div class="xs" id="adIaSt" style="margin-top:8px">Verificando o servidor…</div><button class="btn pri block" style="margin-top:10px" onclick="admIaSave().then(admIaLoad)">')};
+const _vAdminI3=vAdmin;vAdmin=function(){const h=_vAdminI3();if(store.get("owner",false))AFTER.push(admIaLoad);return h};
