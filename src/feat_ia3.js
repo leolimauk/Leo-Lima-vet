@@ -27,11 +27,21 @@ async function iaRunGq(body,key){const o=iaToOAI(body);const L=await iaGqModels(
 async function iaRunOr(body,key){const o=iaToOAI(body);const L=await iaOrModels();const rank=m=>(/llama-3\.3-70b|deepseek-chat|deepseek-v3|qwen.*(72|235)|gemma-3-27b|mistral-small/i.test(m.id)?0:1);
  const C=L.filter(m=>!o.img||m.img).sort((a,b)=>rank(a)-rank(b)||b.ctx-a.ctx).map(m=>m.id);if(!C.length)throw new Error(o.img?"noimg":"Sem modelo gratuito disponível");
  return iaOAI("https://openrouter.ai/api/v1/chat/completions",key,C,o,{"HTTP-Referer":"https://leolimauk.github.io/Leo-Lima-vet/","X-Title":"Clinica Vet Pro"})}
-iaRun=async function(body){const k=iaK();const P=[];if(k.g)P.push(["Servidor 1",()=>iaRunG(body)]);if(k.gq)P.push(["Servidor 2",()=>iaRunGq(body,k.gq)]);if(k.or)P.push(["Servidor 3",()=>iaRunOr(body,k.or)]);
- if(!P.length)throw new Error("Assistente não configurado");let errs=[];
- for(const [nm,fn] of P){try{const t=await fn();S.iaSrv=nm;return t}catch(e){if(/filtro de segurança/.test(e.message||""))throw e;errs.push(e)}}
- const busy=errs.find(e=>e.message==="busy"||[429,500,502,503,504].includes(e.status));const net=errs.every(e=>e instanceof TypeError||e.name==="AbortError"||/fetch|network|Load failed/i.test(e.message||""));
- const e=new Error(net?"net":busy?"busy":(errs[errs.length-1].message||"Falha"));e.status=busy&&!net?503:errs[errs.length-1].status;throw e};
+function iaHedge(tasks,stagger){return new Promise((res,rej)=>{let i=0,pending=0,done=false,timer=null;const errs=[];
+ const fin=e=>{done=true;clearTimeout(timer);rej(e)};
+ const launch=()=>{if(done||i>=tasks.length)return;const [nm,fn]=tasks[i++];pending++;clearTimeout(timer);if(i<tasks.length)timer=setTimeout(launch,stagger);
+  fn().then(t=>{if(done)return;done=true;clearTimeout(timer);S.iaSrv=nm;res(t)}).catch(e=>{pending--;errs.push(e);if(done)return;if(/filtro de segurança/.test(e.message||""))return fin(e);if(i<tasks.length)launch();else if(pending===0)fin(iaAgg(errs))})};
+ launch()})}
+function iaAgg(errs){const busy=errs.find(e=>e.message==="busy"||[429,500,502,503,504].includes(e.status));const net=errs.length&&errs.every(e=>e instanceof TypeError||e.name==="AbortError"||/fetch|network|Load failed/i.test(e.message||""));
+ const e=new Error(net?"net":busy?"busy":((errs[errs.length-1]||{}).message||"Falha"));e.status=busy&&!net?503:(errs[errs.length-1]||{}).status;return e}
+iaRun=async function(body){const k=iaK();const img=(body.contents||[]).some(c=>(c.parts||[]).some(p=>p.inline_data));
+ const G=k.g?["Servidor 1",()=>iaRunG(body)]:null,Q=k.gq?["Servidor 2",()=>iaRunGq(body,k.gq)]:null,O=k.or?["Servidor 3",()=>iaRunOr(body,k.or)]:null;
+ const P=(img?[G,Q,O]:[Q,G,O]).filter(Boolean);if(!P.length)throw new Error("Assistente não configurado");
+ // respostas recentes (mesma pergunta) voltam na hora
+ const key=img?"":nvHash(JSON.stringify(body.contents)+(body.systemInstruction?body.systemInstruction.parts[0].text.slice(-200):""));const C=store.get("iaCache",{});
+ if(key&&C[key]&&Date.now()-C[key].t<7*864e5){S.iaSrv="memória";return C[key].a}
+ const t=await iaHedge(P,img?14000:6000);
+ if(key){C[key]={t:Date.now(),a:t};const ks=Object.keys(C).sort((x,y)=>C[y].t-C[x].t);ks.slice(40).forEach(x=>delete C[x]);store.set("iaCache",C)}return t};
 // mensagens de erro mais claras
 const _iaErrMsgO=typeof iaErrMsg==="function"?iaErrMsg:null;
 iaErrMsg=function(e){const m=String(e&&e.message||e);if(m==="net")return "Não foi possível conectar a nenhum servidor do assistente. Verifique a internet (Wi-Fi/dados, VPN, DNS privado ou bloqueador de anúncios) e tente de novo.";return _iaErrMsgO?_iaErrMsgO(e):m};
