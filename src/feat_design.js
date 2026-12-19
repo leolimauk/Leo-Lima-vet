@@ -1,0 +1,28 @@
+/* ================= Redesenho A — Marinho & Menta ================= */
+const SPC_COR={dog:"#3b82f6",cat:"#a855f7",horse:"#b45309",cattle:"#16a34a",sr:"#0d9488",pig:"#ec4899",rabbit:"#f97316",rodent:"#ca8a04",bird:"#0891b2",reptile:"#65a30d"};
+function dsSaud(){const h=new Date().getHours();return h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}
+function dsNome(){const n=((S.doc||{}).nome||"").trim();if(!n)return"";const p=n.replace(/^(dr\.?|dra\.?|m\.?v\.?)\s+/i,"").split(/\s+/);return p[0]}
+function dsIni(){const n=((S.doc||{}).nome||"").trim().replace(/^(dr\.?|dra\.?)\s+/i,"");if(!n)return ic("gear",18);const p=n.split(/\s+/);return esc((p[0][0]+(p.length>1?p[p.length-1][0]:"")).toUpperCase())}
+function dsHoje(){const hoje=new Date().toISOString().slice(0,10);const A=(typeof agL==="function"?agL():[]).filter(a=>!a.ok&&a.d===hoje).sort((a,b)=>(a.h||"").localeCompare(b.h||""));
+ const V=(typeof agVacs==="function"?agVacs():[]).filter(x=>x.d.toISOString().slice(0,10)===hoje);
+ const L=A.map(a=>[a.h||"—",(a.tipo||"Compromisso")+(a.pac?" · "+a.pac:""),a.obs||a.nome||""]).concat(V.map(x=>["💉","Vacina · "+x.p.nome,x.v.n||""]));
+ return '<div class="sec-title"><h2>Hoje</h2><a class="btn sm ghost" href="#/agenda">Agenda</a></div><div class="card ds-today">'+(L.length?L.slice(0,4).map(([h,t,s])=>'<div class="ds-ag"><b>'+esc(h)+'</b><div><div class="t">'+esc(t)+'</div>'+(s?'<div class="xs muted">'+esc(s)+'</div>':'')+'</div></div>').join(""):'<div class="sm muted" style="padding:6px 0">Nenhum compromisso para hoje. <a href="#/agenda">Agendar retorno</a></div>')+'</div>'}
+vHome=function(){const fav=[...S.favs].map(id=>DM[id]).filter(Boolean).slice(0,4);const rec=S.recent.map(id=>DM[id]).filter(Boolean).slice(0,4);
+ const day=Math.floor(Date.now()/864e5);const cd=CASES[day%CASES.length];const c=typeof curG==="function"?curG():null;const nm=dsNome();
+ const big=[["#/calc/dose","calc","Calcular dose","Pelo peso","#059669"],["#/plantao","bolt","Plantão","Emergência","#ef4444"],["#/ia","spark","Pergunte à IA","Dúvidas e exames","#8b5cf6"],["#/receita","file","Receita","PDF e WhatsApp","#f59e0b"]];
+ const dt=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+ return '<section class="ds-hero">'+vsym("ds-hsym")+'<div class="ds-top">'+vsym("","width:30px;height:37px;color:#34d399;flex:none")+'<div style="flex:1;min-width:0"><div class="ds-date">'+esc(dt.charAt(0).toUpperCase()+dt.slice(1))+'</div><div class="ds-hi">'+dsSaud()+(nm?', '+esc(nm):'')+'</div></div><a class="ds-av" href="#/ajustes" aria-label="Ajustes">'+dsIni()+'</a></div>'+
+ '<button class="ds-search" onclick="openSearch(\'\')">'+ic("search",18)+'<span>Buscar fármaco, doença, toxina…</span></button></section>'+
+ '<div class="ds-over">'+(c?'<a class="card ds-pac" href="'+(c.pid?"#/pacientes/"+c.pid:"javascript:curPick()")+'"><div class="ds-pe" style="background:'+(SPC_COR[c.sp]||"#059669")+'22">'+((SPM[c.sp]||{}).e||"🐾")+'</div><div style="flex:1;min-width:0"><div class="xs muted" style="font-weight:800;letter-spacing:.05em">EM ATENDIMENTO</div><div style="font-weight:800;font-size:16px">'+esc(c.nome||"Paciente")+' · '+esc((SPM[c.sp]||{}).n||"")+(c.w?' · '+fmt(c.w)+' kg':'')+'</div>'+(typeof curConds==="function"&&curConds().length?'<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">'+curConds().map(k=>'<span class="tag t-warn">'+Object.fromEntries(CONDS)[k]+'</span>').join("")+'</div>':'')+'</div>'+ic("chev",20)+'</a>'
+  :'<button class="card ds-pac" onclick="curPick()"><div class="ds-pe" style="background:#d9f7ec">🐾</div><div style="flex:1;text-align:left"><div style="font-weight:800;font-size:15.5px">Iniciar atendimento</div><div class="xs muted">Escolha o paciente: peso e espécie valem em todo o app</div></div>'+ic("chev",20)+'</button>')+
+ '<div class="ds-big">'+big.map(([h,i,t,s,col])=>'<a class="card ds-bt" href="'+h+'"><span class="ds-bi" style="background:'+col+'1f;color:'+col+'">'+ic(i,22)+'</span><b>'+t+'</b><span class="xs muted">'+s+'</span></a>').join("")+'</div></div>'+
+ accBanner()+dsHoje()+(typeof homePins==="function"?homePins():"")+
+ (fav.length?'<div class="sec-title"><h2>Favoritos</h2><a class="btn sm ghost" href="#/favoritos">Ver todos</a></div><div class="list">'+fav.map(drugItem).join("")+'</div>':"")+
+ (rec.length?'<div class="sec-title"><h2>Vistos recentemente</h2></div><div class="list">'+rec.map(drugItem).join("")+'</div>':"")+
+ '<div class="sec-title"><h2>Caso do dia</h2><a class="btn sm ghost" href="#/casos">Todos</a></div><a class="item" href="#/casos/'+cd.id+'"><div class="xs muted" style="font-weight:800">'+esc(cd.sp)+' · '+esc(cd.spec)+'</div><div class="t" style="margin-top:4px">'+esc(cd.title)+'</div></a>'+disclaimer()};
+// calculadora: visor do resultado logo abaixo do fármaco escolhido
+const _cDoseDs=CALC.dose;CALC.dose=function(){AFTER.push(()=>{const o=document.getElementById("cOut"),s=document.getElementById("cDrug");if(!o||!s)return;const f=s.closest(".field");let n=f&&f.nextElementSibling;if(n&&n.classList.contains("note"))n=n.nextElementSibling;if(n)n.parentNode.insertBefore(o,n);o.classList.add("ds-visor")});return _cDoseDs()};
+// monografia: cabeçalho escuro e cartões coloridos por espécie
+const _vDrugDs=vDrug;vDrug=function(id){let h=_vDrugDs(id);h=h.replace('<div class="card"><div class="dhead">','<div class="card ds-dh"><div class="dhead">');
+ return h.replace(/<div class="dose-row"><div class="e">([^<]*)<\/div>/g,(m,e)=>{const s=SP.find(x=>x.e===e);return '<div class="dose-row" style="--spc:'+(s&&SPC_COR[s.id]||"var(--accent)")+'"><div class="e">'+e+'</div>'})};
+const _curBarDs=curBar;curBar=function(page,arg){return page===""?"":_curBarDs(page,arg)};
