@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#0c0d0b" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Clínica Vet Pro" />
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Vet Pro" />
 <link rel="apple-touch-icon" href="__LOGO__" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
 :root{
   --navy:#0f172a;--royal:#0f766e;--royal-2:#14b8a6;--copper:#d97706;--copper-2:#14b8a6;
@@ -342,6 +342,58 @@ h1{font-weight:700}h2,h3{font-weight:700}
 .dose-row:first-child{border-top:1px solid var(--line)}
 .dose-row .d{font-family:Poppins,Inter,sans-serif;font-size:19px;font-weight:800}
 .dose-row .btn{background:var(--spc,var(--accent));border-color:var(--spc,var(--accent));color:#fff}
+
+/* ===== Visual Grafite & Lima (mesmo do Plantão Med Pro) ===== */
+:root{--brand:#0c0d0b;--brand-2:#0c0d0b;--mint:#c6f432;--lime:#c6f432;--accent:#4d7c0f;--accent-soft:#eefbc4;--bg:#f4f5f0;--surface:#ffffff;--surface-2:#eef0e8;--ink:#0c0d0b;--muted:#6a6e63;--line:#e4e6de;--line-2:#d6d9ce;--shadow:none;--radius:22px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0d0b;--surface:#171914;--surface-2:#22251e;--ink:#eef0e8;--muted:#9aa08f;--line:#2a2e25;--line-2:#363a30;--accent:#c6f432;--accent-soft:rgba(198,244,50,.13)}}
+:root[data-theme="dark"]{--bg:#0c0d0b;--surface:#171914;--surface-2:#22251e;--ink:#eef0e8;--muted:#9aa08f;--line:#2a2e25;--line-2:#363a30;--accent:#c6f432;--accent-soft:rgba(198,244,50,.13)}
+h1,h2,h3,.brand b,.ds-hi,.out .big,.dose-row .d{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:26px}
+.top{background:#0c0d0b}.brand b span{color:#c6f432}.brand small,.ds-date,.ds-dh .muted{color:#9aa08f}
+.brand img{border-color:#c6f432}
+.btn{border-radius:16px;font-weight:800}
+.btn.pri{background:#0c0d0b;border-color:#0c0d0b;color:#c6f432}
+:root[data-theme="dark"] .btn.pri{background:#c6f432;border-color:#c6f432;color:#0c0d0b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.pri{background:#c6f432;border-color:#c6f432;color:#0c0d0b}}
+.btn.on{background:#c6f432;border-color:#c6f432;color:#0c0d0b}
+.chip.on,:root[data-theme="dark"] .chip.on{background:#c6f432;border-color:#c6f432;color:#0c0d0b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.on{background:#c6f432;border-color:#c6f432;color:#0c0d0b}}
+.inp:focus{border-color:var(--ink);box-shadow:none}
+.side a.on{background:#c6f432;color:#0c0d0b}
+.lg,.hero{background:#0c0d0b}
+/* barra inferior flutuante */
+.dock{left:14px;right:14px;bottom:calc(14px + var(--safe-b));max-width:520px;margin:0 auto;height:64px;border-radius:24px;background:#0c0d0b;border:0;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:0 6px;align-items:center}
+.dock a{flex:none;flex-direction:row;gap:6px;color:#9aa08f;font-size:12.5px;padding:10px 12px;border-radius:16px}
+.dock a span{display:none}.dock a.on span{display:inline}
+.dock a.on,.dock a[href="#/ia"].on{background:#c6f432;color:#0c0d0b}
+.dock a[href="#/ia"]{color:#9aa08f}
+.dock a[href="#/ia"] svg{width:20px;height:20px;padding:0;margin:0;border:0;background:none;box-shadow:none;stroke:currentColor;color:inherit}
+body{padding-bottom:calc(96px + var(--safe-b))}
+/* Início */
+.ds-hero{background:#0c0d0b;border-radius:0 0 30px 30px}
+.ds-hsym{opacity:.07;color:#c6f432}
+.ds-hi{font-size:28px;font-weight:700;text-transform:uppercase;line-height:1.05}
+.ds-search{background:#1d1f1a;border-color:#2a2e25;color:#9aa08f}
+.ds-big .ds-bt{border-radius:26px;min-height:130px;justify-content:flex-end}
+.ds-big .ds-bt:nth-child(1){background:#c6f432;border-color:#c6f432;color:#0c0d0b}
+.ds-big .ds-bt:nth-child(2){background:#0c0d0b;border-color:#0c0d0b;color:#c6f432}
+.ds-big .ds-bt:nth-child(1) .muted{color:#3a3d33}.ds-big .ds-bt:nth-child(2) .muted{color:#9aa08f}
+.ds-big .ds-bt:nth-child(1) .ds-bi,.ds-big .ds-bt:nth-child(2) .ds-bi{background:transparent!important;color:inherit!important;width:auto;height:auto;justify-content:flex-start;margin-bottom:auto}
+.ds-big .ds-bt:nth-child(n+3) .ds-bi{background:var(--surface-2)!important;color:var(--ink)!important}
+.ds-big .ds-bt b{font-family:"Space Grotesk",Inter,sans-serif;font-size:19px;letter-spacing:-.02em}
+.ds-pe{background:#c6f432!important}
+.ds-ag b{color:var(--ink);background:#c6f432;border-radius:8px;padding:0 6px;min-width:0}
+/* visor da calculadora e cabeçalho da monografia */
+.out,.out.ds-visor{background:#0c0d0b;box-shadow:none;border-radius:30px}
+.out .big{color:#c6f432;font-size:52px;font-weight:700}
+.out .lbl,.out .res span,.out .muted,.out .xs.muted,.out .sm.muted{color:#9aa08f}
+.out a{color:#c6f432}
+.ds-dh{background:#0c0d0b}
+.dose-row{border-radius:20px}
+#fab{bottom:calc(92px + var(--safe-b))}
+@media (min-width:980px){#fab{bottom:24px}}
+:root[data-theme="dark"] .ds-big .ds-bt:nth-child(2){background:var(--surface-2);border-color:var(--line-2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ds-big .ds-bt:nth-child(2){background:var(--surface-2);border-color:var(--line-2)}}
 </style>
 </head>
 <body>
