@@ -5,7 +5,7 @@ function dsNome(){const n=((S.doc||{}).nome||"").trim();if(!n)return"";const p=n
 function dsIni(){const n=((S.doc||{}).nome||"").trim().replace(/^(dr\.?|dra\.?)\s+/i,"");if(!n)return ic("gear",18);const p=n.split(/\s+/);return esc((p[0][0]+(p.length>1?p[p.length-1][0]:"")).toUpperCase())}
 function dsHoje(){const hoje=new Date().toISOString().slice(0,10);const A=(typeof agL==="function"?agL():[]).filter(a=>!a.ok&&a.d===hoje).sort((a,b)=>(a.h||"").localeCompare(b.h||""));
  const V=(typeof agVacs==="function"?agVacs():[]).filter(x=>x.d.toISOString().slice(0,10)===hoje);
- const L=A.map(a=>[a.h||"—",(a.tipo||"Compromisso")+(a.pac?" · "+a.pac:""),a.obs||a.nome||""]).concat(V.map(x=>["💉","Vacina · "+x.p.nome,x.v.n||""]));
+ const L=A.map(a=>{const pn=a.pac&&typeof pcP==="function"&&pcP(a.pac)?pcP(a.pac).nome:(a.pac||a.nome||"");return[a.h||"—",(a.tipo||"Compromisso")+(pn?" · "+pn:""),a.obs||""]}).concat(V.map(x=>["💉","Vacina · "+x.p.nome,x.v.n||""]));
  return '<div class="sec-title"><h2>Hoje</h2><a class="btn sm ghost" href="#/agenda">Agenda</a></div><div class="card ds-today">'+(L.length?L.slice(0,4).map(([h,t,s])=>'<div class="ds-ag"><b>'+esc(h)+'</b><div><div class="t">'+esc(t)+'</div>'+(s?'<div class="xs muted">'+esc(s)+'</div>':'')+'</div></div>').join(""):'<div class="sm muted" style="padding:6px 0">Nenhum compromisso para hoje. <a href="#/agenda">Agendar retorno</a></div>')+'</div>'}
 vHome=function(){const fav=[...S.favs].map(id=>DM[id]).filter(Boolean).slice(0,4);const rec=S.recent.map(id=>DM[id]).filter(Boolean).slice(0,4);
  const day=Math.floor(Date.now()/864e5);const cd=CASES[day%CASES.length];const c=typeof curG==="function"?curG():null;const nm=dsNome();
