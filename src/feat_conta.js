@@ -33,7 +33,7 @@ async function accCheck(force){const a=accGetAuth();if(!a)return;
   acc={st:f.ativo&&f.ativo.booleanValue===false?"off":"ok",exp:f.expira&&f.expira.timestampValue?Date.parse(f.expira.timestampValue):0,trial:!!(f.trial&&f.trial.booleanValue)}}
  catch(e){
   if(e.status===404){const c=await accCreated();acc=(!c||c<ACC_CUTOFF)?{st:"ok",legacy:1}:{st:"novo"}}
-  else if(e.status===403){acc={st:"ok",legacy:1}} // regras antigas no Firestore: mantém o comportamento anterior
+  else if(e.status===403){const c=await accCreated();acc=(c&&c<ACC_CUTOFF)?{st:"ok",legacy:1}:{st:"novo"}} // sem permissão: só contas antigas seguem liberadas
   else{accApply();return}} // sem internet: usa o último estado salvo
  if(acc.trial&&acc.st==="ok"){const u=await accUser();if(u&&u.emailVerified===false){acc.st="verif";if(force){try{const T=await apxTok();await idt("sendOobCode",{requestType:"VERIFY_EMAIL",idToken:T.tok})}catch(e){}}}}
  const b=accGetAuth();if(!b||b.email!==a.email)return;b.acc=acc;b.accT=Date.now();store.set("auth",b);
@@ -56,14 +56,32 @@ async function lgCfg(){const el=document.getElementById("lgTrial");if(!el)return
  try{const pid=await accPid();if(pid){const r=await fetch(FS_BASE+pid+"/databases/(default)/documents/config/app",{cache:"no-store"});if(r.ok){const j=await r.json();const v=j.fields&&j.fields.trialDias;if(v)d=+(v.integerValue||v.doubleValue||0)}}}catch(e){}
  S.trialD=d;el.style.display=d>0?"block":"none";const t=document.getElementById("lgTrialD");if(t)t.textContent=d}
 function lgMode(m){document.getElementById("lgForm").style.display=m==="in"?"":"none";document.getElementById("lgSign").style.display=m==="up"?"":"none";document.getElementById("lgTrial").style.display=m==="in"&&(S.trialD==null?7:S.trialD)>0?"block":"none";document.getElementById("lgErr").style.display="none"}
+const MAIL_DESC=/@(mailinator|guerrillamail|guerrillamailblock|sharklasers|grr|10minutemail|10minemail|tempmail|temp-mail|tempmailo|tempmail\.plus|tmpmail|tmpeml|yopmail|throwawaymail|trashmail|getnada|nada|dispostable|maildrop|mohmal|emailondeck|fakeinbox|mailnesia|mintemail|spamgourmet|mytemp|tempr|tempinbox|discard|mailcatch|moakt|inboxkitten|emailfake|fakemail|burnermail|33mail|anonaddy|mail\.tm|mail\.gw|minuteinbox|tempail|luxusmail|byom|1secmail|esiix|wwjmp|xojxe|yoggm|kzccv|qiott|vjuum|laafd|txcct|dpptd|rteet|ezztt|icznn)\./i;
+async function trialDev(){try{const C=window.Capacitor,D=C&&C.Plugins&&C.Plugins.Device;let raw="";
+  if(D&&D.getId){const r=await D.getId();raw="a:"+((r&&(r.identifier||r.uuid))||"")}
+  if(!raw||raw==="a:"){const n=navigator,sc=screen;let cv="";try{const c=document.createElement("canvas");c.width=220;c.height=30;const x=c.getContext("2d");x.textBaseline="top";x.font="16px Arial";x.fillStyle="#f60";x.fillRect(0,0,60,20);x.fillStyle="#069";x.fillText("Clínica Vet Pro ✓ 2026",2,2);cv=c.toDataURL().slice(-80)}catch(e){}
+   raw="w:"+[n.userAgent,n.platform,n.language,(n.languages||[]).join(","),sc.width+"x"+sc.height+"x"+sc.colorDepth,Intl.DateTimeFormat().resolvedOptions().timeZone,n.hardwareConcurrency||0,n.deviceMemory||0,cv].join("|")}
+  const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("cvp-trial|"+raw));return (raw.slice(0,2)==="a:"?"a":"w")+[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,40)}catch(e){return ""}}
+async function trialCommit(pid,tok,em,nome,dias,dev){const base="projects/"+pid+"/databases/(default)/documents/";const W=[
+  {update:{name:base+"usuarios/"+em,fields:{ativo:{booleanValue:true},trial:{booleanValue:true},nome:{stringValue:nome.slice(0,80)},dev:{stringValue:dev},expira:{timestampValue:new Date(Date.now()+dias*864e5).toISOString()}}},currentDocument:{exists:false}},
+  {update:{name:base+"testes/"+em,fields:{dev:{stringValue:dev},ts:{timestampValue:new Date().toISOString()}}},currentDocument:{exists:false}},
+  {update:{name:base+"aparelhos/"+dev,fields:{email:{stringValue:em},ts:{timestampValue:new Date().toISOString()}}},currentDocument:{exists:false}}];
+ return fetch(FS_BASE+pid+"/databases/(default)/documents:commit",{method:"POST",headers:{"Authorization":"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({writes:W})})}
+async function trialRegrasNovas(pid){try{const r=await fetch(FS_BASE+pid+"/databases/(default)/documents/aparelhos/sonda",{cache:"no-store"});return r.status===404||r.ok}catch(e){return false}}
 async function lgSignup(){const g=k=>(document.getElementById(k).value||"").trim();const nome=g("suN"),em=g("suE").toLowerCase(),pw=document.getElementById("suP").value,b=document.getElementById("suBtn");
  if(nome.length<3){showLogin("Informe seu nome.",true);return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){showLogin("E-mail inválido.",true);return}if(pw.length<6){showLogin("A senha precisa ter pelo menos 6 caracteres.",true);return}
+ if(MAIL_DESC.test(em)){showLogin("Use um e-mail pessoal ou profissional. E-mails temporários não são aceitos no teste grátis.",true);return}
  if(store.get("trialUsed",0)){showLogin("Este aparelho já usou o teste grátis. Fale com o administrador para assinar.",true);return}
  if(!document.getElementById("suOk").checked){showLogin("Aceite a Política de Privacidade para continuar.",true);return}
- b.disabled=true;b.textContent="Criando conta...";
- try{const j=await idt("signUp",{email:em,password:pw,returnSecureToken:true});const pid=jwt(j.idToken).aud;store.set("pid",pid);const dias=S.trialD||7;
-  try{await fetch(FS_BASE+pid+"/databases/(default)/documents/usuarios/"+encodeURIComponent(em)+"?currentDocument.exists=false",{method:"PATCH",headers:{"Authorization":"Bearer "+j.idToken,"Content-Type":"application/json"},
-   body:JSON.stringify({fields:{ativo:{booleanValue:true},trial:{booleanValue:true},nome:{stringValue:nome.slice(0,80)},expira:{timestampValue:new Date(Date.now()+dias*864e5).toISOString()}}})})}catch(e){}
+ b.disabled=true;b.textContent="Verificando...";const USADO="Este aparelho já usou o teste grátis. Para continuar usando o Clínica Vet Pro, fale com o administrador para assinar.";
+ try{const dev=await trialDev();const pid0=await accPid();
+  if(dev&&pid0){try{const r=await fetch(FS_BASE+pid0+"/databases/(default)/documents/aparelhos/"+dev,{cache:"no-store"});if(r.ok){store.set("trialUsed",Date.now());showLogin(USADO,true);return}}catch(e){}}
+  b.textContent="Criando conta...";
+  const j=await idt("signUp",{email:em,password:pw,returnSecureToken:true});const pid=jwt(j.idToken).aud;store.set("pid",pid);const dias=S.trialD||7;
+  if(dev){const r=await trialCommit(pid,j.idToken,em,nome,dias,dev);
+   if(!r.ok){if(await trialRegrasNovas(pid)){try{await idt("delete",{idToken:j.idToken})}catch(e){}const neg=[400,403,409].includes(r.status);if(neg)store.set("trialUsed",Date.now());showLogin(neg?USADO.replace("Este aparelho","Este aparelho ou e-mail"):"Não foi possível criar o teste agora. Tente de novo.",true);return}
+    // regras antigas no Firestore: mantém o cadastro simples
+    try{await fetch(FS_BASE+pid+"/databases/(default)/documents/usuarios/"+encodeURIComponent(em)+"?currentDocument.exists=false",{method:"PATCH",headers:{"Authorization":"Bearer "+j.idToken,"Content-Type":"application/json"},body:JSON.stringify({fields:{ativo:{booleanValue:true},trial:{booleanValue:true},nome:{stringValue:nome.slice(0,80)},expira:{timestampValue:new Date(Date.now()+dias*864e5).toISOString()}}})})}catch(e){}}}
   try{await idt("sendOobCode",{requestType:"VERIFY_EMAIL",idToken:j.idToken})}catch(e){}
   store.set("trialUsed",Date.now());await loginOk(j);}
  catch(e){showLogin(e instanceof TypeError?"Sem conexão com a internet.":(/EMAIL_EXISTS/.test(e.message)?"Este e-mail já tem conta. Use “Entrar”.":/WEAK_PASSWORD/.test(e.message)?"Senha fraca: use pelo menos 6 caracteres.":/OPERATION_NOT_ALLOWED|ADMIN_ONLY/.test(e.message)?"O cadastro de teste está desativado no momento.":authMsg(e.message)),true)}
