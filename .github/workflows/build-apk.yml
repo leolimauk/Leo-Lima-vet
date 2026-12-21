@@ -52,6 +52,9 @@ jobs:
           cat $X
           grep -n "FileProvider\|file_paths" android/app/src/main/AndroidManifest.xml
 
+      - name: Atalhos no ícone do app
+        run: bash android-native/shortcuts.sh
+
       - name: Compilar APK (debug, instalável)
         run: |
           cd android

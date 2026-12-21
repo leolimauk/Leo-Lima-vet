@@ -56,6 +56,9 @@ jobs:
           sed -i -E "s/versionCode [0-9]+/versionCode $VC/; s/versionName \"[^\"]*\"/versionName \"$VN\"/" $G
           grep -nE "versionCode|versionName|targetSdk|minSdk" $G android/variables.gradle || true
 
+      - name: Atalhos no ícone do app
+        run: bash android-native/shortcuts.sh
+
       - name: Compilar AAB (release, sem assinatura)
         run: |
           cd android
