@@ -400,6 +400,25 @@ body{padding-bottom:calc(96px + var(--safe-b))}
 #tourOv{align-items:center}.tour{max-width:420px;text-align:center}.tour-e{font-size:46px;width:84px;height:84px;margin:4px auto 12px;border-radius:28px;background:#c6f432;display:flex;align-items:center;justify-content:center}
 .tour-dots{display:flex;gap:6px;justify-content:center}.tour-dots span{width:8px;height:8px;border-radius:99px;background:var(--line-2)}.tour-dots span.on{width:24px;background:#0c0d0b}
 :root[data-theme="dark"] .tour-dots span.on{background:#c6f432}
+/* ===== Acabamento ===== */
+.brand b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand>span,.brand>div{min-width:0}
+.item .row.between>div{min-width:0}
+.row>.tag,.row>span>.tag{flex:none}
+.item .s.wr{white-space:normal}
+#fab{width:46px;height:46px;font-size:21px;transition:transform .25s ease,opacity .25s ease}
+#fab.fab-off{transform:translateY(24px) scale(.6);opacity:0;pointer-events:none}
+.oi{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center}
+.oi .oi-d{grid-column:1/-1}
+.oi .oi-n{display:flex;align-items:center;gap:6px}
+.oi .oi-n .inp{padding:8px 10px}
+.oi .oi-tot{font-weight:800;font-size:14px;text-align:right;white-space:nowrap}
+.cond-d>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cond-d>summary::-webkit-details-marker{display:none}
+.cond-d>summary .xs{white-space:nowrap}
+.cond-d[open]>summary .cond-ed{display:none}
+.top.sub .brand img{display:none}
+@media (max-width:359px){.top.sub .brand b{font-size:15px}}
 </style>
 </head>
 <body>
