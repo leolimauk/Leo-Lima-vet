@@ -594,6 +594,9 @@ function route(){
     case "agenda":html=vAgenda(arg);sub="Agenda";break;
     case "farmacia":html=vFarm(arg||"");isSub=!!arg;sub="Farmácia humana";break;
     case "exoticos":html=vExo();sub="Exóticos";break;
+    case "orcamento":html=arg==="precos"?vPrecos():vOrc(arg);isSub=!!arg;sub="Orçamento e recibo";break;
+    case "estoque":html=vEst(arg);isSub=!!arg;sub="Estoque";break;
+    case "relatorio":html=vRel();sub="Relatório do mês";break;
     default:html=vHome();
   }
   html=curBar(page,arg)+tipHtml(tipKey(page,arg))+html;
