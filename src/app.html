@@ -618,6 +618,7 @@ function route(){
     case "orcamento":html=arg==="precos"?vPrecos():vOrc(arg);isSub=!!arg;sub="Orçamento e recibo";break;
     case "estoque":html=vEst(arg);isSub=!!arg;sub="Estoque";break;
     case "relatorio":html=vRel();sub="Relatório do mês";break;
+    case "flash":html=vFlash(arg);isSub=!!arg;sub="Flashcards";break;
     case "horarios":html=vHor();isSub=true;sub="Horários para o tutor";break;
     default:html=vHome();
   }
