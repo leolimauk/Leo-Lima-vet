@@ -57,6 +57,17 @@ public class MainActivity extends BridgeActivity {
                 e.printStackTrace();
             }
         }
+
+        // Compartilha um texto pelo menu do Android (WhatsApp, Telegram, e-mail...)
+        @JavascriptInterface
+        public void shareText(final String text) {
+            runOnUiThread(() -> {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
+                startActivity(Intent.createChooser(send, "Compartilhar"));
+            });
+        }
     }
 
     private class PrintBridge {
