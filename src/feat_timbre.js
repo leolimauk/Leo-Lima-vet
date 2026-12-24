@@ -49,8 +49,8 @@ function lhPreview(html){const ov=document.createElement("div");ov.className="lh
 .lh-foot{position:absolute;left:0;right:0;bottom:0;height:13mm;display:flex;align-items:center;gap:8px;padding:0 14mm;font-size:10px;color:#475569}
 .lh-flow .lh-sign{position:static;margin-top:28px;margin-bottom:6mm}
 .lh-body h4{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--lp);margin:10px 0 6px}
-.lh-prev{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.86);display:flex;flex-direction:column}
-.lh-prev-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff}
+.lh-prev{position:fixed;inset:0;z-index:300;background:rgba(12,13,11,.97);display:flex;flex-direction:column}
+.lh-prev-bar{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + max(var(--safe-t,0px),var(--safe-area-inset-top,0px))) 14px 10px;color:#fff}.lh-prev-bar .btn{background:#fff;color:#0c0d0b;border-color:#fff;font-weight:800;padding:8px 16px}
 .lh-prev-scroll{flex:1;overflow:auto;padding:0 12px 24px}
 .lh-prev-pg{width:794px;transform-origin:top left}
 .lh-prev-pg .rx-page{width:794px;min-height:1123px;margin-bottom:16px;box-shadow:0 10px 40px rgba(0,0,0,.4);padding:45px 53px 113px!important}
