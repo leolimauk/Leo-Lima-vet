@@ -620,6 +620,7 @@ function route(){
     case "relatorio":html=vRel();sub="Relatório do mês";break;
     case "flash":html=vFlash(arg);isSub=!!arg;sub="Flashcards";break;
     case "ecg":html=vEcgV(arg);isSub=!!arg;sub="Atlas de ECG";break;
+    case "aulas":html=vAulas(arg);isSub=!!arg;sub="Aulas";break;
     case "termos":html=vTermos();isSub=true;sub="Termos de Uso";break;
     case "horarios":html=vHor();isSub=true;sub="Horários para o tutor";break;
     default:html=vHome();
