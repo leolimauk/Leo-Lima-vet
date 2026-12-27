@@ -120,4 +120,3 @@ AULAS.push(
  qz:[["Qual urólito costuma estar associado a infecção urinária por bactérias produtoras de urease em cães?",["Oxalato de cálcio","Estruvita","Cistina","Urato"],1,"A urease alcaliniza a urina e favorece a estruvita."],["Por que radiografar após a cistotomia, antes de acordar o paciente?",["Por rotina burocrática","Para detectar cálculos remanescentes","Para avaliar os rins","Não é necessário"],1,"Até 20% das cirurgias deixam cálculos; a radiografia permite retirá-los na mesma anestesia."],["Cão Dálmata com urólitos. Tipo mais provável:",["Urato","Estruvita","Sílica","Cistina"],0,"Os Dálmatas têm defeito no metabolismo do ácido úrico."]],
  ref:"Lulich et al. — ACVIM Small Animal Consensus Recommendations on the Treatment and Prevention of Uroliths in Dogs and Cats, JVIM 2016; Grant et al. — Frequency of incomplete urolith removal, JAVMA 2010; Fossum — Small Animal Surgery 5ª ed."}
 );
-aulasInit();

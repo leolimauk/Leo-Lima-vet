@@ -1,6 +1,8 @@
 /* ================= Aulas: clínica e cirurgia de cães e gatos, com vídeo-aula ================= */
 const AULAS=[];
-const AULA_AREA={c:"Clínica de cães e gatos",x:"Cirurgia de cães e gatos"};
+const AULA_AREA={b:"Ciclo básico",c:"Clínica de cães e gatos",u:"Emergência e terapia intensiva",x:"Cirurgia de cães e gatos",e:"Exóticos e pets não convencionais",g:"Bovinos e pequenos ruminantes",q:"Equinos",p:"Produção animal"};
+const AULA_KICK={b:"BÁSICO",c:"CLÍNICA",u:"EMERGÊNCIA",x:"CIRURGIA",e:"EXÓTICOS",g:"RUMINANTES",q:"EQUINOS",p:"PRODUÇÃO"};
+const AULA_CHIP={b:"Básico",c:"Clínica",u:"Emergência",x:"Cirurgia",e:"Exóticos",g:"Bovinos",q:"Equinos",p:"Produção"};
 (function(){const st=document.createElement("style");st.textContent=
 ".au-vid{padding:0;overflow:hidden}.au-thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;margin:0;background:#0f172a;cursor:pointer}"+
 ".au-thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.88}.au-thumb .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:48px;border-radius:14px;background:#dc2626;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,.35)}"+
@@ -32,7 +34,7 @@ function aulaPlay(b){const id=b.getAttribute("data-yt");if(!/^[\w-]{11}$/.test(i
 
 function vAulas(id){const D=aulaDone();
  if(id){const i=AULAS.findIndex(x=>x.id===id);if(i<0)return vAulas();const a=AULAS[i],pv=AULAS[i-1],nx=AULAS[i+1],ok=!!D[a.id];
-  return '<div class="stack"><div class="xs muted" style="letter-spacing:.12em;font-weight:800">'+esc((a.a==="x"?"CIRURGIA":"CLÍNICA")+" · "+a.g.toUpperCase())+'</div><h1 style="margin:0">'+esc(a.t)+'</h1>'+
+  return '<div class="stack"><div class="xs muted" style="letter-spacing:.12em;font-weight:800">'+esc((AULA_KICK[a.a]||"AULA")+" · "+a.g.toUpperCase())+'</div><h1 style="margin:0">'+esc(a.t)+'</h1>'+
   '<p class="sm" style="margin:0">'+esc(a.r)+'</p>'+aulaVideo(a)+
   a.s.map(s=>'<div class="card"><h3>'+esc(s[0])+'</h3>'+aulaMd(s[1])+'</div>').join("")+
   '<div class="card" style="border-left:4px solid #16a34a"><h3>Pontos-chave</h3><ul class="sm" style="margin:6px 0 0 18px;padding:0">'+a.k.map(k=>'<li>'+esc(k)+'</li>').join("")+'</ul></div>'+
@@ -40,14 +42,20 @@ function vAulas(id){const D=aulaDone();
   '<button class="btn '+(ok?"":"pri ")+'block" id="auDone" onclick="aulaMark(\''+a.id+'\')">'+(ok?"✓ Aula concluída (desmarcar)":"Marcar aula como concluída")+'</button>'+
   '<div class="row wrapf" style="gap:8px">'+(pv?'<a class="btn" href="#/aulas/'+pv.id+'">← '+esc(pv.t)+'</a>':'')+(nx?'<a class="btn" href="#/aulas/'+nx.id+'">'+esc(nx.t)+' →</a>':'')+'<a class="btn" href="#/aulas">Todas as aulas</a></div>'+
   '<p class="xs muted" style="margin:0"><b>Referências:</b> '+esc(a.ref)+'</p>'+
-  '<p class="xs muted" style="margin:0">Texto autoral para estudo. As doses são referências para cães e gatos adultos: confirme na bula e ajuste ao paciente.</p></div>'}
+  '<p class="xs muted" style="margin:0">Texto autoral para estudo. As doses são referências da literatura: confirme na bula e no formulário da espécie e ajuste ao paciente.</p></div>'}
  const f=S.aulF||"",L=AULAS.filter(a=>!f||a.a===f),n=AULAS.filter(a=>D[a.id]).length,pc=AULAS.length?Math.round(n*100/AULAS.length):0;
- const areas=[...new Set(L.map(a=>a.a))];
- return '<div class="stack"><h1 style="margin:0">Aulas</h1><p class="sm muted" style="margin:0">'+AULAS.length+' aulas de clínica e cirurgia de cães e gatos, cada uma com vídeo-aula, texto, pontos-chave e teste.</p>'+
+ const ord=Object.keys(AULA_AREA),has=ord.filter(k=>AULAS.some(a=>a.a===k)),areas=ord.filter(k=>L.some(a=>a.a===k));
+ return '<div class="stack"><h1 style="margin:0">Aulas</h1><p class="sm muted" style="margin:0">'+AULAS.length+' aulas de medicina veterinária, cada uma com vídeo-aula, texto, pontos-chave e teste.</p>'+
  '<div class="card"><div class="row" style="justify-content:space-between"><b class="sm">Seu progresso</b><span class="sm">'+n+'/'+AULAS.length+' · '+pc+'%</span></div><div class="au-bar" style="margin-top:8px"><i style="width:'+pc+'%"></i></div></div>'+
- '<div class="row wrapf" style="gap:6px">'+[["","Todas"],["c","Clínica"],["x","Cirurgia"]].map(o=>'<button class="btn sm'+(f===o[0]?" pri":"")+'" onclick="S.aulF=\''+o[0]+'\';rerender()">'+o[1]+'</button>').join("")+'</div>'+
- areas.map(ar=>'<h2 style="margin:8px 0 0;font-size:18px">'+esc(AULA_AREA[ar])+'</h2>'+[...new Set(L.filter(a=>a.a===ar).map(a=>a.g))].map(g=>'<div class="sec-l">'+esc(g)+'</div><div class="list">'+L.filter(a=>a.a===ar&&a.g===g).map(a=>'<a class="item" href="#/aulas/'+a.id+'"><div class="t">'+(D[a.id]?'<span style="color:#16a34a">✓</span> ':'▶ ')+esc(a.t)+'</div></a>').join("")+'</div>').join("")).join("")+
+ '<input id="auBusca" type="search" placeholder="Buscar aula (ex.: coelho, mastite, cólica)" oninput="aulaBusca(this.value)" style="width:100%"/>'+
+ '<div class="row wrapf" style="gap:6px">'+[["","Todas"]].concat(has.map(k=>[k,AULA_CHIP[k]+" ("+AULAS.filter(a=>a.a===k).length+")"])).map(o=>'<button class="btn sm'+(f===o[0]?" pri":"")+'" onclick="S.aulF=\''+o[0]+'\';rerender()">'+esc(o[1])+'</button>').join("")+'</div>'+
+ '<div id="auSemRes" class="sm muted" style="display:none">Nenhuma aula encontrada.</div>'+
+ areas.map(ar=>'<div class="au-ar"><h2 style="margin:8px 0 0;font-size:18px">'+esc(AULA_AREA[ar])+'</h2>'+[...new Set(L.filter(a=>a.a===ar).map(a=>a.g))].map(g=>'<div class="au-g"><div class="sec-l">'+esc(g)+'</div><div class="list">'+L.filter(a=>a.a===ar&&a.g===g).map(a=>'<a class="item" data-s="'+esc(aulaNorm(a.t+" "+a.g+" "+a.q+" "+(a.k||[]).join(" ")))+'" href="#/aulas/'+a.id+'"><div class="t">'+(D[a.id]?'<span style="color:#16a34a">✓</span> ':'▶ ')+esc(a.t)+'</div></a>').join("")+'</div></div>').join("")+'</div>').join("")+
  '</div>'}
+function aulaNorm(t){return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function aulaBusca(v){const w=aulaNorm(v).split(/\s+/).filter(Boolean);let tot=0;
+ document.querySelectorAll(".au-ar").forEach(ar=>{let na=0;ar.querySelectorAll(".au-g").forEach(g=>{let ng=0;g.querySelectorAll("a.item").forEach(it=>{const ok=w.every(x=>it.dataset.s.includes(x));it.style.display=ok?"":"none";if(ok)ng++});g.style.display=ng?"":"none";na+=ng});ar.style.display=na?"":"none";tot+=na});
+ const e=document.getElementById("auSemRes");if(e)e.style.display=tot?"none":""}
 
 function aulaResp(id,qi,oi){const a=AULAS.find(x=>x.id===id);if(!a)return;const q=a.qz[qi],box=document.getElementById("auQ"+qi);if(!box||box.dataset.r)return;box.dataset.r="1";
  box.querySelectorAll("button.item").forEach(b=>{const i=+b.dataset.i;b.disabled=true;if(i===q[2])b.classList.add("ok");else if(i===oi)b.classList.add("bad")});
@@ -57,4 +65,4 @@ function aulaMark(id){const D=aulaDone();if(D[id])delete D[id];else D[id]=Date.n
 
 function aulasInit(){
  if(typeof MENU_G!=="undefined"){const g=MENU_G.find(x=>x[1].some(y=>y[0]==="#/apostila"));if(g&&!g[1].some(y=>y[0]==="#/aulas"))g[1].unshift(["#/aulas","Aulas","bookopen","c4",AULAS.length+" aulas · vídeo + texto"])}
- if(typeof NEWS!=="undefined"){NEWS.length=0;NEWS.push(["🎓","Aulas de clínica e cirurgia",AULAS.length+" aulas de cães e gatos com vídeo-aula, texto autoral, pontos-chave e teste. Em Menu → Estudo → Aulas."],["🩺","Clínica","Da fluidoterapia à DRC (IRIS), endocrinologia, cardiologia (ACVIM), dermatologia, infecciosas, neurologia, hematologia, intoxicações e oncologia."],["🔪","Cirurgia","Assepsia, suturas, anestesia, castração, piometra, cesariana, DVG, enterotomia, mastectomia, ligamento cruzado, feridas e cistotomia."],["✅","Seu progresso","Marque as aulas concluídas e acompanhe o percentual."])}}
+ if(typeof NEWS!=="undefined"){const c=k=>AULAS.filter(a=>a.a===k).length;NEWS.length=0;NEWS.push(["🎓","Aulas: agora "+AULAS.length,"Vídeo-aula, texto aprofundado, pontos-chave e teste com 5 questões. Em Menu → Estudo → Aulas, com busca e filtro por área."],["🦎","Exóticos e pets não convencionais",c("e")+" aulas: coelhos, roedores, furões, aves, répteis, peixes, mini pig e silvestres (legislação e primeiros socorros)."],["🩺","Cães e gatos",(c("c")+c("u")+c("x"))+" aulas de clínica, emergência e cirurgia."],["✅","Seu progresso","Marque as aulas concluídas e acompanhe o percentual."])}}
