@@ -12,7 +12,7 @@ function iaToOAI(body){const M=[];const sys=body.systemInstruction&&body.systemI
  (body.contents||[]).forEach(c=>{const parts=c.parts||[];const hasImg=parts.some(p=>p.inline_data);if(hasImg)img=true;
   M.push({role:c.role==="model"?"assistant":"user",content:hasImg?parts.map(p=>p.inline_data?{type:"image_url",image_url:{url:"data:"+p.inline_data.mime_type+";base64,"+p.inline_data.data}}:{type:"text",text:p.text}):parts.map(p=>p.text||"").join("\n")})});
  return{M,img,max:(body.generationConfig&&body.generationConfig.maxOutputTokens)||2000}}
-function iaClean(t){return String(t||"").replace(/<think>[\s\S]*?<\/think>/g,"").trim()}
+function iaClean(t){return String(t||"").replace(/<think>[\s\S]*?<\/think>/g,"").replace(/<think>[\s\S]*$/,"").trim()}
 async function iaGqModels(key){const c=store.get("iaGqML",null);if(c&&Date.now()-c.t<864e5&&c.L.length)return c.L;
  const r=await iaHttp("https://api.groq.com/openai/v1/models","GET",null,20000,{"Authorization":"Bearer "+key});const L=((r.j&&r.j.data)||[]).map(m=>m.id).filter(id=>!/whisper|guard|tts|distil|prompt|orpheus|compound/i.test(id));if(L.length)store.set("iaGqML",{t:Date.now(),L});return L}
 async function iaOrModels(){const c=store.get("iaOrML",null);if(c&&Date.now()-c.t<864e5&&c.L.length)return c.L;
@@ -21,8 +21,10 @@ async function iaOAI(url,key,models,o,extra){let last=null;for(const mdl of mode
   if(!r.ok){const e=new Error((r.j.error&&(r.j.error.message||r.j.error))||("HTTP "+r.status));e.status=r.status;throw e}
   const t=iaClean(r.j.choices&&r.j.choices[0]&&r.j.choices[0].message&&r.j.choices[0].message.content);if(!t)throw new Error("Resposta vazia");S.iaUsed=mdl;return t}
  catch(e){last=e;if(e.status===401||e.status===403)break}}throw last||new Error("Sem modelo disponível")}
+// modelos do Servidor 2 que enxergam imagem (os Llama 4 foram desligados em 2026; os Qwen 3.6 em diante leem imagem)
+function iaGqVis(m){return /llama-4|vision|scout|maverick|[-\/]vl|qwen-?3\.[5-9]|qwen-?[4-9]/i.test(m)}
 async function iaRunGq(body,key){const o=iaToOAI(body);const L=await iaGqModels(key);
- const pref=o.img?L.filter(m=>/llama-4|vision|scout|maverick/i.test(m)):["llama-3.3-70b-versatile","openai/gpt-oss-120b","moonshotai/kimi-k2-instruct","qwen/qwen3-32b","llama-3.1-8b-instant"].filter(m=>L.includes(m)).concat(L.filter(m=>!/llama-4|vision/i.test(m)));
+ const pref=o.img?L.filter(iaGqVis).sort((a,b)=>b.localeCompare(a)):["llama-3.3-70b-versatile","openai/gpt-oss-120b","moonshotai/kimi-k2-instruct","qwen/qwen3-32b","llama-3.1-8b-instant"].filter(m=>L.includes(m)).concat(L.filter(m=>!iaGqVis(m)));
  if(!pref.length){const e=new Error(o.img?"noimg":"Sem modelo disponível");throw e}return iaOAI("https://api.groq.com/openai/v1/chat/completions",key,[...new Set(pref)],o)}
 async function iaRunOr(body,key){const o=iaToOAI(body);const L=await iaOrModels();const rank=m=>(/llama-3\.3-70b|deepseek-chat|deepseek-v3|qwen.*(72|235)|gemma-3-27b|mistral-small/i.test(m.id)?0:1);
  const C=L.filter(m=>!o.img||m.img).sort((a,b)=>rank(a)-rank(b)||b.ctx-a.ctx).map(m=>m.id);if(!C.length)throw new Error(o.img?"noimg":"Sem modelo gratuito disponível");
@@ -32,7 +34,7 @@ function iaHedge(tasks,stagger){return new Promise((res,rej)=>{let i=0,pending=0
  const launch=()=>{if(done||i>=tasks.length)return;const [nm,fn]=tasks[i++];pending++;clearTimeout(timer);if(i<tasks.length)timer=setTimeout(launch,stagger);
   fn().then(t=>{if(done)return;done=true;clearTimeout(timer);S.iaSrv=nm;res(t)}).catch(e=>{pending--;errs.push(e);if(done)return;if(/filtro de segurança/.test(e.message||""))return fin(e);if(i<tasks.length)launch();else if(pending===0)fin(iaAgg(errs))})};
  launch()})}
-function iaAgg(errs){const busy=errs.find(e=>e.message==="busy"||[429,500,502,503,504].includes(e.status));const net=errs.length&&errs.every(e=>e instanceof TypeError||e.name==="AbortError"||/fetch|network|Load failed/i.test(e.message||""));
+function iaAgg(errs){S.iaErrs=errs.map(e=>e.message==="noimg"?"sem-imagem":e.name==="AbortError"?"tempo":e.status?String(e.status):e instanceof TypeError?"rede":String(e.message||"erro").slice(0,40));const busy=errs.find(e=>e.message==="busy"||[429,500,502,503,504].includes(e.status));const net=errs.length&&errs.every(e=>e instanceof TypeError||e.name==="AbortError"||/fetch|network|Load failed/i.test(e.message||""));
  const e=new Error(net?"net":busy?"busy":((errs[errs.length-1]||{}).message||"Falha"));e.status=busy&&!net?503:(errs[errs.length-1]||{}).status;return e}
 iaRun=async function(body){const k=iaK();const img=(body.contents||[]).some(c=>(c.parts||[]).some(p=>p.inline_data));
  const G=k.g?["Servidor 1",()=>iaRunG(body)]:null,Q=k.gq?["Servidor 2",()=>iaRunGq(body,k.gq)]:null,O=k.or?["Servidor 3",()=>iaRunOr(body,k.or)]:null;
