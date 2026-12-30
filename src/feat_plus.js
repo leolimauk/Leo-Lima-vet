@@ -13,7 +13,7 @@ async function ditOrganizar(){const el=document.getElementById("atDit"),txt=(el&
   set("atM",j.m);set("atP",String(j.peso||"").replace(",","."));set("atT",String(j.t||"").replace(",","."));set("atF",j.f);set("atA",j.a);set("atD",j.d);set("atC",j.c);
   let nx=0;if(j.ex&&typeof j.ex==="object"){Object.entries(j.ex).forEach(([k,v])=>{const e=document.getElementById("ex_"+k);if(!e||v==null||v==="")return;if(e.tagName==="SELECT"){const nz=x=>norm(String(x)).replace(/[‐-―−]/g,"-").replace(/\s+/g,"");const o=[...e.options].find(o=>o.value&&nz(o.value)===nz(v))||[...e.options].find(o=>o.value&&nz(o.value).startsWith(nz(v).slice(0,4)));if(o){e.value=o.value;nx++}}else{e.value=String(v);nx++}});
    if(nx){const d=document.getElementById("ex_cons");const det=d&&d.closest("details");if(det)det.open=true}}
-  toast("Campos preenchidos — revise e toque em Registrar");const a=document.getElementById("atM");if(a)a.scrollIntoView({block:"center",behavior:"smooth"})}
+  toast("Campos preenchidos — revise os 4 passos e conclua");const a=document.getElementById("atM");if(a)a.scrollIntoView({block:"center",behavior:"smooth"})}
  catch(e){toast(typeof iaErrMsg==="function"?iaErrMsg(e):"Não foi possível organizar")}finally{b.disabled=false;b.textContent="✨ Organizar com IA"}}
 
 /* ---------- 2. Resumo do caso (IA) ---------- */

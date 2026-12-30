@@ -15,8 +15,8 @@ function agSave(){store.set("agenda",S.ag)}
 function agDT(a){return new Date(a.d+"T"+(a.h||"09:00"))}
 function agFmt(a){const d=agDT(a);return d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"})+" · "+(a.h||"")}
 function agVacs(){const out=[],lim=Date.now()+30*864e5;(typeof pcL==="function"?pcL():[]).forEach(p=>pcVacProx(p).forEach(v=>{const d=parseDate(v.prox);if(d&&d.getTime()<=lim)out.push({p,v,d})}));return out.sort((a,b)=>a.d-b.d)}
-function agHoje(){const h=new Date().toISOString().slice(0,10);return agL().filter(a=>!a.ok&&a.d<=h)}
-function vAgenda(arg){const L=agL().slice().sort((a,b)=>agDT(a)-agDT(b)),hoje=new Date().toISOString().slice(0,10),f=arg||"prox";
+function agHoje(){const h=hojeL();return agL().filter(a=>!a.ok&&a.d<=h)}
+function vAgenda(arg){const L=agL().slice().sort((a,b)=>agDT(a)-agDT(b)),hoje=hojeL(),f=arg||"prox";
  const pend=L.filter(a=>!a.ok),atras=pend.filter(a=>a.d<hoje),hj=pend.filter(a=>a.d===hoje),prox=pend.filter(a=>a.d>hoje),feitos=L.filter(a=>a.ok).reverse();
  const pre=S.agPre||{};const pacs=typeof pcL==="function"?pcL():[];
  const item=a=>{const p=a.pac?pcP(a.pac):null;const nm=p?p.nome:(a.nome||"—");const tel=p?p.tel:a.tel;

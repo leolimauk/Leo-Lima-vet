@@ -48,7 +48,7 @@ const TOUR=[["🐾","Paciente em atendimento","Toque em “Iniciar atendimento�
 function tourShow(i){i=i||0;let o=document.getElementById("tourOv");if(!o){o=document.createElement("div");o.id="tourOv";o.className="ov show";document.body.appendChild(o)}
  const t=TOUR[i];o.innerHTML='<div class="box tour"><div class="tour-e">'+t[0]+'</div><div class="xs" style="letter-spacing:.14em;font-weight:800;color:var(--muted)">PASSO '+(i+1)+' DE '+TOUR.length+'</div><h2 style="margin:6px 0 8px">'+t[1]+'</h2><p class="muted" style="margin:0 0 16px">'+t[2]+'</p><div class="tour-dots">'+TOUR.map((x,k)=>'<span class="'+(k===i?"on":"")+'"></span>').join("")+'</div><div class="row between" style="margin-top:16px"><button class="btn ghost" onclick="tourEnd()">Pular</button><button class="btn pri" onclick="'+(i<TOUR.length-1?"tourShow("+(i+1)+")":"tourEnd()")+'">'+(i<TOUR.length-1?"Próximo":"Começar")+'</button></div></div>'}
 function tourEnd(){store.set("tourV",1);const o=document.getElementById("tourOv");if(o)o.remove()}
-const _vHomeEvo=vHome;vHome=function(){const h=_vHomeEvo();AFTER.push(()=>{if(!store.get("tourV",0)&&store.get("perfil",null)&&!document.getElementById("perfOv")&&!(typeof pcL==="function"&&pcL().length)&&(S.recent||[]).length<3&&!document.querySelector(".ov.show"))setTimeout(()=>{if(location.hash.replace("#/","")===""||location.hash==="")tourShow(0)},500)});return h};
+// o guia não abre mais sozinho: fica em Ajustes → Como usar (as dicas curtas aparecem na hora certa)
 // ---------- 6. Atalhos do ícone do app (Android) ----------
 (function(){const C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;if(!A)return;
  const go=u=>{const m=String(u||"").match(/^clinicavetpro:\/\/(.*)$/);if(m)location.hash="#/"+m[1].replace(/^\/+/,"")};

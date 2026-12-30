@@ -3,3 +3,6 @@ www/
 android/
 *.apk
 apostila/
+*.p12
+*.jks
+*.keystore

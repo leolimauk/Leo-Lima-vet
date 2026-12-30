@@ -5,8 +5,8 @@ function iaIlim(){const a=store.get("auth",null);return !!(a&&emHash(String(a.em
 function emHash(s){s+="|lmv";let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 function iaLimOk(){return iaIlim()||iaUsoHoje()<IA_LIM_DIA}
 const IA_LIM_FOTO=10;
-function iaFotoHoje(){const d=new Date().toISOString().slice(0,10),u=store.get("iaUsoF",{});return u.d===d?u.n:0}
-function iaContaFoto(){const d=new Date().toISOString().slice(0,10),u=store.get("iaUsoF",{});store.set("iaUsoF",{d,n:(u.d===d?u.n:0)+1})}
+function iaFotoHoje(){const d=hojeL(),u=store.get("iaUsoF",{});return u.d===d?u.n:0}
+function iaContaFoto(){const d=hojeL(),u=store.get("iaUsoF",{});store.set("iaUsoF",{d,n:(u.d===d?u.n:0)+1})}
 function iaFotoOk(){return iaIlim()||iaFotoHoje()<IA_LIM_FOTO}
 const IA_STOP=new Set("a o os as um uma uns umas de do da dos das no na nos nas em para por com sem que qual quais como quando onde porque por que e ou se ser ter tem ha há meu minha seu sua isso esse essa este esta pode posso devo deve fazer usar dar é são está estao estão foi muito mais menos sobre entre ao aos à às pelo pela pelos pelas animal paciente caso dose doses".split(" "));
 function iaKey(){return store.get("iaKey","")}
@@ -43,8 +43,8 @@ function iaSystem(){const c=typeof curG==="function"?curG():null;
  "Use PRIORITARIAMENTE as FONTES DO APP fornecidas na mensagem; cite-as no texto pelo marcador entre colchetes, ex.: [F1]. Nunca invente doses: se a dose não estiver nas fontes, diga que não está no conteúdo do app e recomende conferir em literatura (Plumb's, BSAVA). "+
  "Se usar conhecimento geral que não está nas fontes, sinalize com a frase \"(fora do conteúdo do app — confirme na literatura)\". Considere diferenças entre espécies (ex.: toxicidade em gatos). Não substitui avaliação clínica; não dê orientação diretamente a tutores leigos."+
  (c?" Paciente em atendimento: "+(SPM[c.sp]||{}).n+(c.w?", "+c.w+" kg":"")+(c.nome?" ("+c.nome+")":"")+". Considere-o se a pergunta não indicar outro.":"")}
-function iaUsoHoje(){const d=new Date().toISOString().slice(0,10),u=store.get("iaUso",{});return u.d===d?u.n:0}
-function iaConta(){const d=new Date().toISOString().slice(0,10),u=store.get("iaUso",{});store.set("iaUso",{d,n:(u.d===d?u.n:0)+1})}
+function iaUsoHoje(){const d=hojeL(),u=store.get("iaUso",{});return u.d===d?u.n:0}
+function iaConta(){const d=hojeL(),u=store.get("iaUso",{});store.set("iaUso",{d,n:(u.d===d?u.n:0)+1})}
 async function iaHttp(url,method,body,ms){const key=iaKey();const H={"Content-Type":"application/json","x-goog-api-key":key};ms=ms||60000;
  const CH=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.CapacitorHttp;
  if(CH&&!iaHttp._nativeBad){try{const r=await Promise.race([CH.request({url,method,headers:H,data:body||undefined,connectTimeout:25000,readTimeout:45000,responseType:"json"}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("native-timeout")),50000))]);let j=r.data;if(typeof j==="string"){try{j=JSON.parse(j)}catch(e){j={}}}return{ok:r.status>=200&&r.status<300,status:r.status,j:j||{}}}catch(e){iaHttp._nativeBad=1}}

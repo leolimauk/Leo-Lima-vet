@@ -513,6 +513,8 @@ const fmt = (n,d) => {
   return n.toLocaleString("pt-BR",{maximumFractionDigits:d,minimumFractionDigits:0});
 };
 const num = v => { const x=parseFloat(String(v).replace(",",".")); return isFinite(x)?x:0; };
+// data de hoje no fuso do aparelho (AAAA-MM-DD)
+function hojeL(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2200)}
 function copy(txt){
   const done=()=>toast("Copiado para a área de transferência");

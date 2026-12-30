@@ -55,12 +55,31 @@ jobs:
       - name: Atalhos no ícone do app
         run: bash android-native/shortcuts.sh
 
+      - name: Versão (nome em versao-play.txt; código sobe a cada geração)
+        run: |
+          G=android/app/build.gradle
+          VN=$(tr -d ' \r\n' < versao-play.txt)
+          sed -i -E "s/versionCode [0-9]+/versionCode $((1000 + ${{ github.run_number }}))/; s/versionName \"[^\"]*\"/versionName \"$VN\"/" $G
+          grep -nE "versionCode|versionName" $G
+
       - name: Compilar APK (debug, instalável)
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/ClinicaVetPro.apk"
+
+      # Segredo APK_KEY = "senha:keystore em base64". Sem ele, o APK sai com a assinatura provisória do dia.
+      - name: Assinar com a chave fixa (atualiza por cima, sem perder dados)
+        env:
+          APK_KEY: ${{ secrets.APK_KEY }}
+        run: |
+          if [ -z "$APK_KEY" ]; then echo "ASSINATURA=provisória (exige desinstalar a versão anterior)" >> $GITHUB_ENV; echo "::warning::Segredo APK_KEY não cadastrado"; exit 0; fi
+          export KP="${APK_KEY%%:*}"; K="$RUNNER_TEMP/k.p12"; printf '%s' "${APK_KEY#*:}" | tr -d ' \r\n' | base64 -d > "$K"
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner sign --ks "$K" --ks-type PKCS12 --ks-pass env:KP ClinicaVetPro.apk
+          rm -f "$K"; $BT/apksigner verify --print-certs ClinicaVetPro.apk | grep SHA-256
+          echo "ASSINATURA=fixa (instala por cima da versão anterior)" >> $GITHUB_ENV
 
       - uses: actions/upload-artifact@v4
         with:
@@ -73,6 +92,6 @@ jobs:
         with:
           tag_name: apk-${{ github.run_number }}
           name: Clínica Vet Pro — APK build ${{ github.run_number }}
-          body: APK de instalação direta (debug). No Android, permita instalar de fontes desconhecidas.
+          body: "APK de instalação direta. Assinatura ${{ env.ASSINATURA }}. No Android, permita instalar de fontes desconhecidas."
           files: ClinicaVetPro.apk
           make_latest: true
